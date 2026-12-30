@@ -1,0 +1,29 @@
+{
+  "name": "bakana-enhanced-tables",
+  "version": "1.0.0",
+  "description": "Bakana's Enhanced Tables module for Foundry VTT — attach and safely execute GM-routed macros on RollTable results with recursion guards and argument passing.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "build:watch": "vite build --watch",
+    "packs:build": "node scripts/build-packs.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && tsx --test --test-force-exit tests/adapter/*.test.js tests/tables/*.test.js tests/ui/*.test.js"
+  },
+  "keywords": [
+    "foundryvtt",
+    "rolltable",
+    "macros",
+    "automation",
+    "bakana"
+  ],
+  "author": "Bakana",
+  "license": "MIT",
+  "devDependencies": {
+    "classic-level": "^3.0.0",
+    "fvtt-types": "^14.366.0-beta.20260906223049",
+    "tsx": "^4.23.13",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.5"
+  }
+}

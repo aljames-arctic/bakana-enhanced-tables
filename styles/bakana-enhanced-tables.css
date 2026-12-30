@@ -1,0 +1,166 @@
+/* Bakana's Enhanced Tables — Settings & RollTableSheet Styles */
+
+/* --- Settings Section Headers (World / User / Client) --- */
+.bet-settings-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px 0;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f8fafc;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.25) 0%, rgba(56, 189, 248, 0.05) 100%);
+  border-left: 3px solid #38bdf8;
+  border-radius: 0 6px 6px 0;
+}
+
+.bet-settings-section-header i {
+  color: #7dd3fc;
+  font-size: 0.95rem;
+}
+
+/* --- RollTableSheet Single-Row Controls Layout --- */
+.roll-table-sheet table[data-results] col.controls,
+.roll-table-sheet table[data-results] col:last-child {
+  width: auto;
+}
+
+.roll-table-sheet table[data-results] th.controls,
+.roll-table-sheet table[data-results] td.controls,
+.roll-table-sheet table[data-results] .bet-controls-cell {
+  width: 1%;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+.roll-table-sheet table[data-results] .bet-controls-row {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.roll-table-sheet table[data-results] td.bet-controls-row {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.roll-table-sheet table[data-results] td.bet-controls-row > button,
+.roll-table-sheet table[data-results] td.bet-controls-row > a {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.bet-macro-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.bet-macro-btn.bet-macro-linked {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.55);
+  background-color: rgba(56, 189, 248, 0.12);
+}
+
+.bet-macro-btn.bet-macro-linked:hover {
+  color: #7dd3fc;
+  background-color: rgba(56, 189, 248, 0.24);
+}
+
+.bet-macro-btn.bet-macro-missing {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.6);
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+.bet-macro-view-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  color: #38bdf8;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  vertical-align: middle;
+}
+
+.bet-macro-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bet-macro-dialog-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-light-tertiary, rgba(255, 255, 255, 0.14));
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.bet-macro-dialog-section h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.bet-macro-dialog-meta {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.bet-macro-dialog-hint {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.bet-result-config-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bet-result-config-name {
+  flex: 1 1 auto;
+  min-width: 140px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border-light-tertiary, rgba(255, 255, 255, 0.18));
+  background: rgba(0, 0, 0, 0.1);
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bet-result-config-name-clickable {
+  cursor: pointer;
+  color: #38bdf8;
+}
+
+.bet-result-config-name-clickable:hover {
+  text-decoration: underline;
+}

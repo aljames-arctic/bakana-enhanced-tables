@@ -1,0 +1,25 @@
+# Dependency directories
+node_modules/
+dist/
+
+# Foundry LevelDB runtime lock/log files
+packs/*/LOCK
+packs/*/LOG
+packs/*/LOG.old
+packs/*/lost/
+
+# IDEs and editors
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Agent customizations directory
+.agents/

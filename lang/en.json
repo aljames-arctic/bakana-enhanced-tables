@@ -1,0 +1,82 @@
+{
+  "BET": {
+    "moduleName": "Bakana's Enhanced Tables",
+    "settingsSections": {
+      "world": "World Settings",
+      "user": "User Settings",
+      "client": "Client Settings"
+    },
+    "settings": {
+      "worldCompendiumName": {
+        "name": "World Macro Compendium Name",
+        "hint": "Slug name of the world-level Macro compendium auto-created to store RollTable entry macros (stored as world.<name>). Changes apply to newly created macros."
+      },
+      "organizeByTableFolder": {
+        "name": "Organize Macros by RollTable Folder",
+        "hint": "When creating a new macro for a RollTable entry, place it inside a folder named after that RollTable in the world macro compendium."
+      },
+      "maxStackDepth": {
+        "name": "Maximum Macro Recursion Depth",
+        "hint": "Maximum nested depth allowed when a RollTable macro triggers another RollTable roll. Prevents accidental infinite recursion."
+      },
+      "detectCycles": {
+        "name": "Prevent Direct Macro Cycles",
+        "hint": "Block execution if the exact same RollTable entry or macro is already active on the current execution stack."
+      },
+      "showViewModeIndicators": {
+        "name": "Show Macro Indicators in View Mode",
+        "hint": "Display a badge next to RollTable entries that have a linked macro when viewing a RollTable in View mode."
+      },
+      "logVerbosity": {
+        "name": "Logging Verbosity",
+        "hint": "Controls console log detail for Bakana's Enhanced Tables.",
+        "choices": {
+          "error": "Errors Only",
+          "warn": "Warnings & Errors",
+          "info": "Info, Warnings & Errors",
+          "debug": "Debug (Verbose)"
+        }
+      }
+    },
+    "ui": {
+      "addMacro": "Add or Link Macro",
+      "editMacro": "Edit Linked Macro: {name} (Right-click to manage)",
+      "missingMacro": "Linked Macro Missing (Click to repair or unlink)",
+      "macroBadge": "Macro: {name}",
+      "dialog": {
+        "title": "Configure Entry Macro",
+        "entryLabel": "Table Entry",
+        "currentMacro": "Currently Linked Macro",
+        "noneLinked": "None",
+        "createSectionTitle": "Create New Macro in World Compendium",
+        "newMacroNameLabel": "Macro Name",
+        "createButton": "Create & Edit Macro",
+        "linkSectionTitle": "Or Link an Existing Macro",
+        "selectMacroLabel": "Existing Macro",
+        "selectPlaceholder": "-- Select a Macro --",
+        "linkButton": "Link Selected",
+        "unlinkButton": "Unlink Macro",
+        "cancelButton": "Cancel",
+        "unlinkHint": "Unlinking removes the association from this table entry without deleting the macro from the compendium."
+      },
+      "resultConfig": {
+        "label": "Entry Macro",
+        "hint": "Optional macro executed as GM whenever this table entry is rolled. Right-click the macro button on the RollTable row to configure; unlinking leaves the macro in the compendium.",
+        "unlink": "Unlink"
+      }
+    },
+    "notifications": {
+      "worldCompendiumCreated": "Created world macro compendium \"{label}\" for Bakana's Enhanced Tables.",
+      "macroCreated": "Created and linked macro \"{name}\" in {compendium}.",
+      "macroLinked": "Linked macro \"{name}\" to table entry.",
+      "macroUnlinked": "Unlinked macro from table entry (macro kept in compendium).",
+      "macroMissing": "Linked macro ({uuid}) for RollTable \"{table}\" could not be found.",
+      "noActiveGM": "Cannot run RollTable macro \"{macro}\": no active GM is connected.",
+      "noSocketlib": "Cannot route RollTable macro \"{macro}\" to GM: socketlib is not active.",
+      "maxDepthReached": "Blocked RollTable macro \"{macro}\": maximum recursion depth ({max}) reached.",
+      "cycleDetected": "Blocked RollTable macro \"{macro}\": recursive cycle detected on execution stack.",
+      "macroExecutionError": "Error running RollTable macro \"{macro}\": {error}",
+      "gmOnlyAction": "Only a GM can create or modify RollTable macros."
+    }
+  }
+}
