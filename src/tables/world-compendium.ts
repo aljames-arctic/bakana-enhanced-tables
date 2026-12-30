@@ -1,0 +1,253 @@
+import { adapter } from '../adapter/index.js';
+import { COMPENDIUMS, MODULE_ID } from '../constants.js';
+import { log, notify } from '../lib/logger.js';
+import { format } from '../lib/utils.js';
+import { getWorldCompendiumName, shouldOrganizeByTableFolder } from '../settings.js';
+import { setResultMacroUuid } from './macro-runner.js';
+
+export interface MacroOptionItem {
+    uuid: string;
+    name: string;
+    source: string;
+}
+
+let pendingCompendiumCreation: Promise<CompendiumCollection<'Macro'> | null> | null = null;
+
+/**
+ * Returns the full collection ID (`world.<slug>`) for the world-generated macro compendium.
+ */
+export function getWorldCompendiumCollectionId(): string {
+    return `world.${getWorldCompendiumName()}`;
+}
+
+/**
+ * Retrieves the world-generated Macro compendium if it already exists.
+ */
+export function getWorldCompendium(): CompendiumCollection<'Macro'> | null {
+    const collectionId = getWorldCompendiumCollectionId();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const pack = (game.packs as any)?.get(collectionId) as CompendiumCollection<'Macro'> | undefined;
+    return pack ?? null;
+}
+
+/**
+ * Ensures the world-level Macro compendium exists, creating it on a GM client if absent.
+ * Safe against concurrent calls via an in-flight promise guard.
+ */
+export async function ensureWorldCompendium(): Promise<CompendiumCollection<'Macro'> | null> {
+    const existing = getWorldCompendium();
+    if (existing) return existing;
+
+    if (!game.user?.isGM) {
+        log.debug('World macro compendium not found; skipping creation on non-GM client.');
+        return null;
+    }
+
+    if (pendingCompendiumCreation) {
+        return pendingCompendiumCreation;
+    }
+
+    pendingCompendiumCreation = (async () => {
+        try {
+            const name = getWorldCompendiumName();
+            const label = COMPENDIUMS.DEFAULT_WORLD_PACK_LABEL;
+            log.info(`Creating world macro compendium "world.${name}" (${label})`);
+
+            const created = await adapter.createWorldCompendium({
+                name,
+                label,
+                type: 'Macro',
+                ownership: {
+                    PLAYER: 'NONE',
+                    TRUSTED: 'OBSERVER',
+                    ASSISTANT: 'OWNER',
+                    GAMEMASTER: 'OWNER'
+                }
+            });
+
+            notify.info(
+                format(
+                    'BET.notifications.worldCompendiumCreated',
+                    { label },
+                    `Created world macro compendium "${label}" for Bakana's Enhanced Tables.`
+                )
+            );
+            return created;
+        } catch (err) {
+            log.error('Failed to create world macro compendium', err);
+            return null;
+        } finally {
+            pendingCompendiumCreation = null;
+        }
+    })();
+
+    return pendingCompendiumCreation;
+}
+
+/**
+ * Generates a readable default Macro name for a RollTable result entry.
+ */
+export function buildDefaultMacroName(table: RollTable, result: TableResult): string {
+    const rangeLabel = adapter.getTableResultRangeLabel(result);
+    const entryLabel = adapter.getTableResultLabel(result);
+    const tablePrefix = shouldOrganizeByTableFolder() ? '' : `${table.name} - `;
+    return `${tablePrefix}[${rangeLabel}] ${entryLabel}`.trim();
+}
+
+/**
+ * Generates a documented starter JavaScript command for newly created RollTable entry macros.
+ */
+export function buildDefaultMacroTemplate(table: RollTable, result: TableResult): string {
+    const rangeLabel = adapter.getTableResultRangeLabel(result);
+    const entryLabel = adapter.getTableResultLabel(result);
+
+    return [
+        `/**`,
+        ` * RollTable Macro: ${table.name} — [${rangeLabel}] ${entryLabel}`,
+        ` * Executed as GM by Bakana's Enhanced Tables.`,
+        ` *`,
+        ` * Available scope variables:`,
+        ` *   caster          - Triggering Token (or Actor if no canvas token is present)`,
+        ` *   token           - Triggering Token placeable (if available)`,
+        ` *   actor           - Triggering Actor document (if available)`,
+        ` *   speaker         - Foundry ChatMessage speaker data`,
+        ` *   targets         - Array of targeted Token placeables`,
+        ` *   table           - RollTable document that was rolled`,
+        ` *   result          - TableResult document that was drawn`,
+        ` *   roll            - Evaluated Foundry Roll instance`,
+        ` *   triggeringUser  - User who triggered the roll`,
+        ` *   args            - Custom arguments object passed to rollTable() / draw({ bakanaContext })`,
+        ` *   tableMacroStack - Active RollTable macro recursion stack`,
+        ` */`,
+        ``,
+        `// Example:`,
+        `// if (caster) {`,
+        `//   ui.notifications.info(\`\${caster.name} triggered \${table.name}!\`);`,
+        `// }`,
+        ``
+    ].join('\n');
+}
+
+/**
+ * Creates a new Macro inside the world-generated compendium, links it to the TableResult,
+ * and returns the created Macro document.
+ */
+export async function createMacroForResult(
+    table: RollTable,
+    result: TableResult,
+    customName?: string
+): Promise<Macro | null> {
+    if (!game.user?.isGM) {
+        notify.warn(
+            format('BET.notifications.gmOnlyAction', {}, 'Only a GM can create or modify RollTable macros.')
+        );
+        return null;
+    }
+
+    const pack = await ensureWorldCompendium();
+    if (!pack) {
+        log.error('Cannot create RollTable macro: world macro compendium could not be initialized.');
+        return null;
+    }
+
+    let folderId: string | null = null;
+    if (shouldOrganizeByTableFolder() && table.name) {
+        const folder = await adapter.findOrCreateCompendiumFolder(pack, table.name);
+        folderId = folder?.id ?? null;
+    }
+
+    const macroName = customName?.trim() ? customName.trim() : buildDefaultMacroName(table, result);
+    const macroImg = result.img ? result.img : 'icons/svg/dice-target.svg';
+
+    const macroData: Macro.CreateData = {
+        name: macroName,
+        type: 'script',
+        scope: 'global',
+        img: macroImg,
+        command: buildDefaultMacroTemplate(table, result),
+        folder: folderId,
+        flags: {
+            [MODULE_ID]: {
+                createdForTableUuid: table.uuid ?? '',
+                createdForResultId: result.id
+            }
+        }
+    };
+
+    const created = await adapter.createMacroInPack(pack, macroData);
+    if (!created) {
+        log.error(`Failed to create macro "${macroName}" in ${pack.collection}`);
+        return null;
+    }
+
+    await setResultMacroUuid(result, created.uuid);
+    log.info(`Created and linked RollTable macro "${created.name}" (${created.uuid})`);
+    notify.info(
+        format(
+            'BET.notifications.macroCreated',
+            { name: created.name, compendium: pack.title },
+            `Created and linked macro "${created.name}" in ${pack.title}.`
+        )
+    );
+
+    return created;
+}
+
+/**
+ * Lists existing macros available for linking (world-generated compendium macros first, then world macros).
+ */
+export async function listAvailableMacros(): Promise<MacroOptionItem[]> {
+    const options: MacroOptionItem[] = [];
+    const seenUuids = new Set<string>();
+
+    const worldPack = getWorldCompendium();
+    if (worldPack) {
+        const index = await worldPack.getIndex({ fields: ['name', 'folder'] });
+        const entries = Array.from(index.values()).sort((a, b) =>
+            String(a.name ?? '').localeCompare(String(b.name ?? ''))
+        );
+        for (const entry of entries) {
+            const uuid = entry.uuid ?? worldPack.getUuid(entry._id);
+            if (!uuid || seenUuids.has(uuid)) continue;
+            seenUuids.add(uuid);
+            options.push({
+                uuid,
+                name: String(entry.name ?? entry._id),
+                source: worldPack.title
+            });
+        }
+    }
+
+    const worldMacros = game.macros?.contents ?? [];
+    const sortedWorldMacros = [...worldMacros].sort((a, b) =>
+        String(a.name ?? '').localeCompare(String(b.name ?? ''))
+    );
+    for (const macro of sortedWorldMacros) {
+        if (!macro.uuid || seenUuids.has(macro.uuid)) continue;
+        seenUuids.add(macro.uuid);
+        options.push({
+            uuid: macro.uuid,
+            name: macro.name,
+            source: 'World Macros'
+        });
+    }
+
+    return options;
+}
+
+/**
+ * Attempts to resolve a linked macro's display name synchronously (from world macros or loaded compendium index)
+ * for snappy UI badge rendering.
+ */
+export function resolveMacroNameSync(macroUuid: string): { exists: boolean; name: string } {
+    if (!macroUuid) return { exists: false, name: '' };
+
+    const syncDoc = adapter.fromUuidSync(macroUuid);
+    if (syncDoc) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const name = String((syncDoc as any).name ?? '').trim();
+        return { exists: true, name: name ? name : macroUuid };
+    }
+
+    return { exists: false, name: '' };
+}
