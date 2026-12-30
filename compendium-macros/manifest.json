@@ -1,0 +1,24 @@
+{
+  "worldScripts": [
+    {
+      "_id": "BETWldFaerzSurge",
+      "name": "[Faerzress] Wild Magic Surge (World Script)",
+      "file": "faerzress-wild-magic-surge.js",
+      "img": "icons/magic/lightning/orb-ball-purple.webp"
+    }
+  ],
+  "miscScripts": [
+    {
+      "_id": "BETMscFaerzThres",
+      "name": "[Faerzress] Wild Magic Surge - Threshold Adjuster",
+      "file": "faerzress-wild-magic-surge-threshold-adjuster.js",
+      "img": "icons/magic/symbols/runes-star-magenta.webp"
+    },
+    {
+      "_id": "BETMscRollCaster",
+      "name": "[Enhanced Tables] Roll Table With Selected Caster",
+      "file": "enhanced-tables-roll-with-caster.js",
+      "img": "icons/svg/dice-target.svg"
+    }
+  ]
+}
