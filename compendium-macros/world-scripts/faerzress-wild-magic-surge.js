@@ -82,11 +82,10 @@ async function handleFaerzressSpellCast({ item, actor, token }) {
 
 if (game.modules.get("midi-qol")?.active) {
     Hooks.on("midi-qol.RollComplete", async (workflow) => {
-        await handleFaerzressSpellCast({
-            item: workflow?.item ?? null,
-            actor: workflow?.actor ?? null,
-            token: workflow?.token ?? null
-        });
+        const item = workflow?.item ?? null;
+        const actor = workflow?.actor ?? null;
+        const token = workflow?.token ?? null;
+        await handleFaerzressSpellCast({ item, actor, token });
     });
 } else {
     Hooks.on("dnd5e.postUseActivity", async (activity) => {
