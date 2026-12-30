@@ -208,7 +208,7 @@ export function buildSerializedMacroContext(
     const rawArgs = contextInput?.args ?? {};
     const serializedArgs = serializeArgValue(rawArgs) as Record<string, unknown>;
     const rollJson = roll?.toJSON ? (roll.toJSON() as unknown as Record<string, unknown>) : null;
-    const triggeringUserId = contextInput?.triggeringUserId ?? game.user?.id ?? null;
+    const userId = contextInput?.userId ?? game.user?.id ?? null;
 
     const serialized: SerializedTableMacroContext = {
         tableUuid: table.uuid ?? '',
@@ -219,7 +219,7 @@ export function buildSerializedMacroContext(
         tokenUuid: resolvedToken?.document?.uuid ?? null,
         actorUuid: resolvedActor?.uuid ?? null,
         targetTokenUuids,
-        triggeringUserId,
+        userId,
         rollJson,
         args: serializedArgs ?? {},
         stack: currentStack
@@ -319,8 +319,8 @@ export async function rehydrateMacroContext(
         ? { ...localLive.args }
         : ((await rehydrateArgValue(payload.args)) as Record<string, unknown>) ?? {};
 
-    const triggeringUser = payload.triggeringUserId
-        ? (game.users?.get(payload.triggeringUserId) ?? null)
+    const user = payload.userId
+        ? (game.users?.get(payload.userId) ?? null)
         : null;
 
     const speaker = adapter.getSpeaker({ token, actor });
@@ -334,31 +334,24 @@ export async function rehydrateMacroContext(
         actor,
         speaker,
         targets,
-        triggeringUser,
+        user,
         args,
         stack: activeStack,
-        depth: activeStack.length,
-        fromRollTable: true
+        depth: activeStack.length
     };
 }
 
 /**
  * Builds the exact variable scope object passed to `macro.execute(scope)`.
+ * Keeps Foundry's standard `token`, `actor`, and `speaker` at the root while nesting
+ * all Enhanced Tables structures under `bet` to avoid AsyncFunction parameter collisions
+ * with common macro variables (such as `roll`, `result`, `table`, `user`, or `args`).
  */
 export function buildMacroExecutionScope(context: ResolvedTableMacroContext): Record<string, unknown> {
     return {
         token: context.token,
         actor: context.actor,
         speaker: context.speaker,
-        caster: context.caster,
-        targets: context.targets,
-        table: context.table,
-        result: context.result,
-        roll: context.roll,
-        triggeringUser: context.triggeringUser,
-        args: context.args,
-        tableMacroContext: context,
-        tableMacroStack: context.stack,
-        fromRollTable: true
+        bet: context
     };
 }

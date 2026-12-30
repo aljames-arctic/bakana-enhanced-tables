@@ -39,10 +39,10 @@ describe('RollTable Interceptor & Faerzress Surge Workflow', () => {
             ran = true;
         };
 
-        await table.draw({ displayChat: false });
+        await table.draw({ displayChat: false, context: { args: { check: 1 } } });
         assert.equal(ran, true);
         assert.equal(table.lastDrawOptions.displayChat, false);
-        assert.equal('bakanaContext' in table.lastDrawOptions, false);
+        assert.equal('context' in table.lastDrawOptions, false);
     });
 
     it('respects runMacros: false option to suppress macro execution', async () => {
@@ -109,8 +109,8 @@ describe('RollTable Interceptor & Faerzress Surge Workflow', () => {
 
         const fireballMacro = await createMacroForResult(surgeTable, fireballEntry);
         fireballMacro._executeImpl = async (scope) => {
-            macroReceivedCaster = scope.caster;
-            macroReceivedSpellName = scope.args.itemName;
+            macroReceivedCaster = scope.bet.caster;
+            macroReceivedSpellName = scope.bet.args.itemName;
             // Casting Fireball inside the Wild Magic Surge macro fires the spell-cast hook again!
             await onSpellCast('Fireball (Surge)');
         };

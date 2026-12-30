@@ -52,14 +52,14 @@ export function installRollTableInterceptor(): void {
         this: RollTable,
         options: EnhancedDrawOptions = {}
     ): Promise<RollTable.Draw> {
-        const bakanaContext = options.bakanaContext;
+        const context = options.context;
         const shouldRunMacros = (options.runMacros ?? true) && !activeDrawManyTables.has(this);
         const coreOptions = adapter.buildDrawOptions(options as Record<string, unknown>);
 
         const drawResult = await originalDraw!.call(this, coreOptions as RollTable.DrawOptions);
 
         if (shouldRunMacros) {
-            await runMacrosForDrawnResults(this, drawResult, bakanaContext);
+            await runMacrosForDrawnResults(this, drawResult, context);
         }
 
         return drawResult;
@@ -70,7 +70,7 @@ export function installRollTableInterceptor(): void {
         number: number,
         options: EnhancedDrawManyOptions = {}
     ): Promise<RollTable.Draw> {
-        const bakanaContext = options.bakanaContext;
+        const context = options.context;
         const shouldRunMacros = options.runMacros ?? true;
         const coreOptions = adapter.buildDrawOptions(options as Record<string, unknown>);
 
@@ -83,7 +83,7 @@ export function installRollTableInterceptor(): void {
         }
 
         if (shouldRunMacros) {
-            await runMacrosForDrawnResults(this, drawResult, bakanaContext);
+            await runMacrosForDrawnResults(this, drawResult, context);
         }
 
         return drawResult;
@@ -155,7 +155,7 @@ export async function rollTable(
         return null;
     }
 
-    const bakanaContext: TableMacroContextInput = {
+    const context: TableMacroContextInput = {
         caster: options.caster,
         token: options.token,
         actor: options.actor,
@@ -169,7 +169,7 @@ export async function rollTable(
     if (drawCount > 1) {
         const drawManyOptions: EnhancedDrawManyOptions = {
             ...baseDrawOptions,
-            bakanaContext,
+            context,
             runMacros: options.runMacros
         };
         return table.drawMany(drawCount, drawManyOptions);
@@ -177,7 +177,7 @@ export async function rollTable(
 
     const drawOptions: EnhancedDrawOptions = {
         ...baseDrawOptions,
-        bakanaContext,
+        context,
         runMacros: options.runMacros
     };
     return table.draw(drawOptions);

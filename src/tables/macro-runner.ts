@@ -128,7 +128,7 @@ export async function executeSerializedMacroAsGM(
             resultName,
             macroUuid,
             macroName,
-            triggeringUserId: payload.triggeringUserId
+            userId: payload.userId
         },
         async (activeStack) => {
             const resolvedContext = await rehydrateMacroContext(payload, activeStack, localLive);

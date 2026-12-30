@@ -245,7 +245,7 @@ export class BaseFoundryAdapter {
      */
     buildDrawOptions(options: Record<string, unknown> = {}): Record<string, unknown> {
         const cleaned = { ...options };
-        delete cleaned.bakanaContext;
+        delete cleaned.context;
         delete cleaned.runMacros;
         return cleaned;
     }

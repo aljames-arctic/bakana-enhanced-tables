@@ -10,7 +10,7 @@ export interface ExecutionFrame {
     macroUuid: string;
     macroName: string;
     depth: number;
-    triggeringUserId: string | null;
+    userId: string | null;
     timestamp: number;
 }
 
@@ -26,7 +26,7 @@ export interface TableMacroContextInput {
     /** Custom key-value arguments passed into `args` inside the macro */
     args?: Record<string, unknown>;
     /** Triggering user ID (defaults to current user) */
-    triggeringUserId?: string | null;
+    userId?: string | null;
 }
 
 export interface SerializedDocumentRef {
@@ -43,7 +43,7 @@ export interface SerializedTableMacroContext {
     tokenUuid: string | null;
     actorUuid: string | null;
     targetTokenUuids: string[];
-    triggeringUserId: string | null;
+    userId: string | null;
     rollJson: Record<string, unknown> | null;
     args: Record<string, unknown>;
     stack: ExecutionFrame[];
@@ -58,11 +58,10 @@ export interface ResolvedTableMacroContext {
     actor: Actor | null;
     speaker: ChatMessage.SpeakerData;
     targets: Token[];
-    triggeringUser: User | null;
+    user: User | null;
     args: Record<string, unknown>;
     stack: readonly ExecutionFrame[];
     depth: number;
-    fromRollTable: true;
 }
 
 export interface MacroExecutionResult {
@@ -76,14 +75,14 @@ export interface MacroExecutionResult {
 
 export interface EnhancedDrawOptions extends RollTable.DrawOptions {
     /** Runtime context and arguments passed to any triggered entry macro */
-    bakanaContext?: TableMacroContextInput;
+    context?: TableMacroContextInput;
     /** Set false to suppress automatic macro execution for this draw */
     runMacros?: boolean;
 }
 
 export interface EnhancedDrawManyOptions extends RollTable.DrawManyOptions {
     /** Runtime context and arguments passed to any triggered entry macro */
-    bakanaContext?: TableMacroContextInput;
+    context?: TableMacroContextInput;
     /** Set false to suppress automatic macro execution for this draw */
     runMacros?: boolean;
 }

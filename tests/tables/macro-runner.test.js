@@ -53,11 +53,15 @@ describe('GM-Routed Safe Macro Runner', () => {
         assert.equal(outcome.returnValue, 'surge-done');
         assert.equal(runningInside, true);
         assert.equal(executionStack.isRunning(), false);
-        assert.equal(capturedScope.caster, token);
+        assert.equal(capturedScope.token, token);
         assert.equal(capturedScope.actor, actor);
-        assert.equal(capturedScope.fromRollTable, true);
-        assert.equal(capturedScope.tableMacroStack.length, 1);
-        assert.deepEqual(capturedScope.args, { triggerRoll: 1 });
+        assert.equal(capturedScope.bet.caster, token);
+        assert.equal(capturedScope.bet.user?.id, 'user-gm');
+        assert.equal(capturedScope.bet.depth, 1);
+        assert.equal(capturedScope.bet.stack.length, 1);
+        assert.equal('roll' in capturedScope, false);
+        assert.equal('result' in capturedScope, false);
+        assert.deepEqual(capturedScope.bet.args, { triggerRoll: 1 });
     });
 
     it('routes macro execution through socketlib executeAsGM when triggered by a non-GM player', async () => {
@@ -78,7 +82,7 @@ describe('GM-Routed Safe Macro Runner', () => {
         let receivedCaster = null;
         macro._executeImpl = async (scope) => {
             executedByGM = Boolean(game.user.isGM);
-            receivedCaster = scope.caster;
+            receivedCaster = scope.bet.caster;
             return 'gm-handled';
         };
 

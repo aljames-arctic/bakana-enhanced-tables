@@ -53,7 +53,7 @@ describe('World-Generated Macro Compendium', () => {
         assert.ok(createdMacro);
         assert.equal(createdMacro.name, '[7-8] Fireball Centered on Self');
         assert.ok(createdMacro.uuid.startsWith('Compendium.world.bakana-enhanced-tables-macros.Macro.'));
-        assert.ok(createdMacro.command.includes('caster'));
+        assert.ok(createdMacro.command.includes('bet.caster'));
         assert.ok(createdMacro.folder);
 
         const pack = getWorldCompendium();

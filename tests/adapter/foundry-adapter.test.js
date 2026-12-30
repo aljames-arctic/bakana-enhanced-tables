@@ -23,13 +23,13 @@ describe('Foundry & Socketlib Adapters', () => {
         const opts = adapter.buildDrawOptions({
             displayChat: true,
             messageMode: 'gmroll',
-            bakanaContext: { caster: null },
+            context: { caster: null },
             runMacros: true
         });
         assert.equal(opts.displayChat, true);
         assert.equal(opts.rollMode, 'gmroll');
         assert.equal('messageMode' in opts, false);
-        assert.equal('bakanaContext' in opts, false);
+        assert.equal('context' in opts, false);
         assert.equal('runMacros' in opts, false);
     });
 
@@ -41,13 +41,13 @@ describe('Foundry & Socketlib Adapters', () => {
         const opts = adapter.buildDrawOptions({
             displayChat: true,
             rollMode: 'blindroll',
-            bakanaContext: { args: { test: 1 } },
+            context: { args: { test: 1 } },
             runMacros: false
         });
         assert.equal(opts.displayChat, true);
         assert.equal(opts.messageMode, 'blindroll');
         assert.equal('rollMode' in opts, false);
-        assert.equal('bakanaContext' in opts, false);
+        assert.equal('context' in opts, false);
         assert.equal('runMacros' in opts, false);
     });
 

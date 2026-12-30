@@ -95,12 +95,16 @@ describe('Table Macro Context Serialization & Rehydration', () => {
         assert.deepEqual(resolved.args, { triggerRoll: 1, threshold: 2 });
 
         const scope = buildMacroExecutionScope(resolved);
-        assert.equal(scope.caster, casterToken);
+        assert.deepEqual(Object.keys(scope).sort(), ['actor', 'bet', 'speaker', 'token']);
         assert.equal(scope.token, casterToken);
         assert.equal(scope.actor, actor);
-        assert.equal(scope.fromRollTable, true);
-        assert.equal(scope.table, table);
-        assert.equal(scope.result, result);
+        assert.equal(scope.bet, resolved);
+        assert.equal(scope.bet.caster, casterToken);
+        assert.equal(scope.bet.user?.id, 'user-gm');
+        assert.equal(scope.bet.stack, resolved.stack);
+        assert.equal(scope.bet.table, table);
+        assert.equal(scope.bet.result, result);
+        assert.deepEqual(scope.bet.args, { triggerRoll: 1, threshold: 2 });
     });
 
     it('falls back to controlled token and user targets when no explicit context is supplied', () => {

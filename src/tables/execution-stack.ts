@@ -17,7 +17,7 @@ export interface FrameInput {
     resultName: string;
     macroUuid: string;
     macroName: string;
-    triggeringUserId: string | null;
+    userId: string | null;
 }
 
 /**

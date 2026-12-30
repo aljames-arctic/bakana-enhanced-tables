@@ -21,7 +21,7 @@ Built originally for an *Out of the Abyss* campaign where **Faerzress** triggers
   - Enforces a configurable maximum recursion depth (default `5`) and direct cycle detection.
   - Exposes `isRunningTableMacro()`, `getExecutionStack()`, `isTableOnStack()`, and `isMacroOnStack()` so world scripts (such as a spellcast Wild Magic Surge trigger) can skip re-triggering when a spell is cast from inside a RollTable macro.
 - **Context & Argument Passing**:
-  - Automatically passes `caster`, `token`, `actor`, `speaker`, `targets`, `table`, `result`, `roll`, `triggeringUser`, `args`, `tableMacroContext`, `tableMacroStack`, and `fromRollTable` directly into the macro execution scope.
+  - Preserves Foundry's standard `token`, `actor`, and `speaker` root macro variables while nesting all Enhanced Tables data under `bet` (`bet.caster`, `bet.targets`, `bet.table`, `bet.result`, `bet.roll`, `bet.user`, `bet.args`, `bet.stack`, `bet.depth`) to avoid colliding with common local variable names inside macros.
   - Serializes Foundry Documents/Placeables as UUIDs across `socketlib` and rehydrates them into live objects on the GM client.
 - **Bundled Compendium Scripts**:
   - **Bakana Enhanced Tables - World Scripts** (`bakana-enhanced-tables.world-scripts`):
@@ -59,12 +59,12 @@ await bet.rollTable("Wild Magic Surge", {
 });
 ```
 
-Or pass `bakanaContext` directly to Foundry's native `RollTable#draw` / `RollTable#drawMany`:
+Or pass `context` directly to Foundry's native `RollTable#draw` / `RollTable#drawMany`:
 
 ```js
 await table.draw({
   displayChat: true,
-  bakanaContext: {
+  context: {
     caster: casterToken,
     args: { reason: "Faerzress Surge" }
   }
@@ -75,21 +75,22 @@ Pass `runMacros: false` to suppress macro execution for a specific draw.
 
 ## Variables Available Inside Table Entry Macros
 
+Standard Foundry macro variables remain at the root; all Enhanced Tables structures are nested under `bet` so macro authors can freely declare local variables like `roll`, `result`, `table`, or `user` without identifier collisions.
+
 | Variable | Description |
 | :--- | :--- |
-| `caster` | Triggering `Token` placeable (or `Actor` if no canvas token is available) |
-| `token` | Triggering `Token` placeable (if available) |
-| `actor` | Triggering `Actor` document (if available) |
-| `speaker` | Standard Foundry `ChatMessage.SpeakerData` |
-| `targets` | Array of targeted `Token` placeables from the triggering user |
-| `table` | The `RollTable` document that was rolled |
-| `result` | The drawn `TableResult` document |
-| `roll` | The evaluated Foundry `Roll` instance |
-| `triggeringUser` | The `User` who triggered the table roll |
-| `args` | Custom arguments object supplied by the caller (Documents/Tokens auto-rehydrated) |
-| `tableMacroContext` | Full structured context object |
-| `tableMacroStack` | Frozen snapshot of the active recursion stack frames |
-| `fromRollTable` | Always `true` |
+| `token` | Triggering `Token` placeable (Foundry standard, also at `bet.token`) |
+| `actor` | Triggering `Actor` document (Foundry standard, also at `bet.actor`) |
+| `speaker` | Standard Foundry `ChatMessage.SpeakerData` (also at `bet.speaker`) |
+| `bet.caster` | Triggering `Token` placeable (or `Actor` if no canvas token is available) |
+| `bet.targets` | Array of targeted `Token` placeables from the triggering user |
+| `bet.table` | The `RollTable` document that was rolled |
+| `bet.result` | The drawn `TableResult` document |
+| `bet.roll` | The evaluated Foundry `Roll` instance |
+| `bet.user` | The `User` who triggered the table roll |
+| `bet.args` | Custom arguments object supplied by the caller (Documents/Tokens auto-rehydrated) |
+| `bet.stack` | Frozen snapshot of the active recursion stack frames |
+| `bet.depth` | Current recursion stack depth |
 
 ## Development
 

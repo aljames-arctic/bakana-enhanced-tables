@@ -16,7 +16,7 @@ export class FoundryV14Adapter extends FoundryV13Adapter {
      */
     override buildDrawOptions(options: Record<string, unknown> = {}): Record<string, unknown> {
         const cleaned = { ...options };
-        delete cleaned.bakanaContext;
+        delete cleaned.context;
         delete cleaned.runMacros;
 
         if (cleaned.rollMode !== undefined) {

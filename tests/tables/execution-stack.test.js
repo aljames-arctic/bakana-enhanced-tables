@@ -25,7 +25,7 @@ describe('ExecutionStackTracker', () => {
                 resultName: 'Fireball',
                 macroUuid: 'Macro.m1',
                 macroName: 'Cast Fireball',
-                triggeringUserId: 'user-player'
+                userId: 'user-player'
             },
             async (stack1) => {
                 assert.equal(tracker.isRunning(), true);
@@ -44,7 +44,7 @@ describe('ExecutionStackTracker', () => {
                             resultName: 'Spark',
                             macroUuid: 'Macro.m2',
                             macroName: 'Spark FX',
-                            triggeringUserId: 'user-player'
+                            userId: 'user-player'
                         },
                         async (stack2) => {
                             assert.equal(tracker.getDepth(), 2);
@@ -70,8 +70,8 @@ describe('ExecutionStackTracker', () => {
         await game.settings.set('bakana-enhanced-tables', 'maxStackDepth', 2);
 
         const ancestorStack = [
-            { tableUuid: 'RollTable.a', tableName: 'A', resultId: 'r1', resultName: '1', macroUuid: 'Macro.1', macroName: 'M1', depth: 1, triggeringUserId: 'u', timestamp: 1 },
-            { tableUuid: 'RollTable.b', tableName: 'B', resultId: 'r2', resultName: '2', macroUuid: 'Macro.2', macroName: 'M2', depth: 2, triggeringUserId: 'u', timestamp: 2 }
+            { tableUuid: 'RollTable.a', tableName: 'A', resultId: 'r1', resultName: '1', macroUuid: 'Macro.1', macroName: 'M1', depth: 1, userId: 'u', timestamp: 1 },
+            { tableUuid: 'RollTable.b', tableName: 'B', resultId: 'r2', resultName: '2', macroUuid: 'Macro.2', macroName: 'M2', depth: 2, userId: 'u', timestamp: 2 }
         ];
 
         const violation = tracker.checkGuard(
@@ -83,7 +83,7 @@ describe('ExecutionStackTracker', () => {
 
     it('detects direct cycles by macroUuid or tableUuid+resultId when detectCycles is enabled', async () => {
         const ancestorStack = [
-            { tableUuid: 'RollTable.wms', tableName: 'Wild Magic Surge', resultId: 'res1', resultName: 'Surge', macroUuid: 'Macro.m1', macroName: 'M1', depth: 1, triggeringUserId: 'u', timestamp: 1 }
+            { tableUuid: 'RollTable.wms', tableName: 'Wild Magic Surge', resultId: 'res1', resultName: 'Surge', macroUuid: 'Macro.m1', macroName: 'M1', depth: 1, userId: 'u', timestamp: 1 }
         ];
 
         // Same macro UUID
