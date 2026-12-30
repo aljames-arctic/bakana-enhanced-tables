@@ -71,16 +71,6 @@ await foundry.applications.api.DialogV2.wait({
             callback: () => setThreshold(1)
         },
         {
-            action: "spire2",
-            label: "2 Spires (2)",
-            callback: () => setThreshold(2)
-        },
-        {
-            action: "spire3",
-            label: "3 Spires (4)",
-            callback: () => setThreshold(4)
-        },
-        {
             action: "apply",
             label: "Set Custom",
             default: true,
