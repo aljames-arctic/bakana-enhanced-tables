@@ -187,12 +187,25 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
         assert.ok(worldEntries[0].doc.command.includes('isRunningTableMacro'));
         assert.ok(worldEntries[0].doc.command.includes('faerzressThreshold'));
 
-        assert.equal(miscEntries.length, 2);
-        const thresholdMacro = miscEntries.find((e) => e.doc._id === 'BETMscFaerzThres');
+        const validationFolder = miscEntries.find((e) => e.key === '!folders!BETFldValScrp000');
+        assert.ok(validationFolder);
+        assert.equal(validationFolder.doc.name, 'Validation Scripts');
+        assert.equal(validationFolder.doc.type, 'Macro');
+
+        const miscMacros = miscEntries.filter((e) => e.key.startsWith('!macros!'));
+        assert.equal(miscMacros.length, 3);
+        const thresholdMacro = miscMacros.find((e) => e.doc._id === 'BETMscFaerzThres');
         assert.ok(thresholdMacro);
         assert.equal(thresholdMacro.doc.name, '[Faerzress] Wild Magic Surge - Threshold Adjuster');
         assert.ok(thresholdMacro.doc.command.includes('faerzressThreshold'));
         assert.ok(thresholdMacro.doc.command.includes('DialogV2.wait'));
+
+        const walkthroughMacro = miscMacros.find((e) => e.doc._id === 'BETMscValWalk000');
+        assert.ok(walkthroughMacro);
+        assert.equal(walkthroughMacro.doc.name, '[Enhanced Tables] Validate Table Effects Walkthrough');
+        assert.equal(walkthroughMacro.doc.folder, 'BETFldValScrp000');
+        assert.ok(walkthroughMacro.doc.command.includes('DialogV2.wait'));
+        assert.ok(walkthroughMacro.doc.command.includes('bet.rollTable'));
 
         const moduleManifest = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'module.json'), 'utf8'));
         assert.ok(Array.isArray(moduleManifest.packFolders));
@@ -260,10 +273,9 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
         const actorUuidPattern = /Compendium\.bakana-enhanced-tables\.actors\.Actor\.([A-Za-z0-9]+)/g;
         const actorIdPattern = /actorId:\s*"([A-Za-z0-9]{16})"/g;
 
-        for (const macroEntry of [...actionMacros, ...worldEntries]) {
-            // Verify every action, callback, and world script compiles with valid JS syntax
+        const verifyMacroReferences = (macroEntry, scopeArgs) => {
             assert.doesNotThrow(
-                () => new AsyncFunction('token', 'actor', 'speaker', 'bet', 'args', macroEntry.doc.command),
+                () => new AsyncFunction(...scopeArgs, macroEntry.doc.command),
                 `Syntax error in macro ${macroEntry.doc.name}`
             );
             for (const match of macroEntry.doc.command.matchAll(actionUuidPattern)) {
@@ -290,6 +302,13 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
                     `Macro ${macroEntry.doc.name} references missing Actor ID ${match[1]}`
                 );
             }
+        };
+
+        for (const macroEntry of actionMacros) {
+            verifyMacroReferences(macroEntry, ['token', 'actor', 'speaker', 'bet', 'args']);
+        }
+        for (const macroEntry of [...worldEntries, ...miscMacros]) {
+            verifyMacroReferences(macroEntry, ['speaker', 'actor', 'token', 'character', 'scope']);
         }
 
         const wmsTable = tableEntries.find((e) => e.key === '!tables!BETTblWildMagic0');

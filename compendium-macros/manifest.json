@@ -7,6 +7,14 @@
       "img": "icons/magic/lightning/orb-ball-purple.webp"
     }
   ],
+  "miscScriptFolders": [
+    {
+      "_id": "BETFldValScrp000",
+      "name": "Validation Scripts",
+      "color": "#059669",
+      "sorting": "a"
+    }
+  ],
   "miscScripts": [
     {
       "_id": "BETMscFaerzThres",
@@ -19,6 +27,13 @@
       "name": "[Enhanced Tables] Roll Table With Selected Caster",
       "file": "enhanced-tables-roll-with-caster.js",
       "img": "icons/svg/dice-target.svg"
+    },
+    {
+      "_id": "BETMscValWalk000",
+      "name": "[Enhanced Tables] Validate Table Effects Walkthrough",
+      "file": "validation/enhanced-tables-validate-effects-walkthrough.js",
+      "img": "icons/tools/scribal/magnifying-glass.webp",
+      "folder": "BETFldValScrp000"
     }
   ],
   "actionMacroFolders": [

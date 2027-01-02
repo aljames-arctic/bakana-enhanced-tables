@@ -19,6 +19,7 @@ interface CompendiumScriptManifestEntry {
 
 interface CompendiumScriptManifest {
     worldScripts: CompendiumScriptManifestEntry[];
+    miscScriptFolders?: CompendiumFolderManifestEntry[];
     miscScripts: CompendiumScriptManifestEntry[];
     actionMacroFolders?: CompendiumFolderManifestEntry[];
     actionMacros?: CompendiumScriptManifestEntry[];
@@ -145,7 +146,12 @@ export async function syncWorldScriptsPack(): Promise<void> {
 export async function syncMiscScriptsPack(): Promise<void> {
     const manifest = await loadManifest(`modules/${MODULE_ID}`);
     if (!manifest) return;
-    await syncPackEntries(COMPENDIUMS.MISC_SCRIPTS_PACK, 'misc-scripts', manifest.miscScripts);
+    await syncPackEntries(
+        COMPENDIUMS.MISC_SCRIPTS_PACK,
+        'misc-scripts',
+        manifest.miscScripts,
+        manifest.miscScriptFolders ?? []
+    );
 }
 
 export async function syncActionMacrosPack(): Promise<void> {

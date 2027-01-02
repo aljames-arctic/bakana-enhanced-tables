@@ -334,7 +334,12 @@ async function main() {
     const manifest = JSON.parse(rawManifest);
 
     await buildMacroPack('world-scripts', 'world-scripts', manifest.worldScripts ?? []);
-    await buildMacroPack('misc-scripts', 'misc-scripts', manifest.miscScripts ?? []);
+    await buildMacroPack(
+        'misc-scripts',
+        'misc-scripts',
+        manifest.miscScripts ?? [],
+        manifest.miscScriptFolders ?? []
+    );
     await buildMacroPack(
         'action-macros',
         'action-macros',
