@@ -280,5 +280,35 @@
     {
       "file": "wild-magic-surge.json"
     }
+  ],
+  "actorFolders": [
+    {
+      "_id": "BETFldWmsAct0000",
+      "name": "Wild Magic Surge",
+      "color": "#7c3aed",
+      "sorting": "a"
+    }
+  ],
+  "actors": [
+    {
+      "file": "modron-duodrone.json",
+      "folder": "BETFldWmsAct0000"
+    },
+    {
+      "file": "flumph.json",
+      "folder": "BETFldWmsAct0000"
+    },
+    {
+      "file": "modron-monodrone.json",
+      "folder": "BETFldWmsAct0000"
+    },
+    {
+      "file": "unicorn.json",
+      "folder": "BETFldWmsAct0000"
+    },
+    {
+      "file": "goat.json",
+      "folder": "BETFldWmsAct0000"
+    }
   ]
 }

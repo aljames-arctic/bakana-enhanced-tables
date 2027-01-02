@@ -179,6 +179,7 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
         const miscEntries = await readPackEntries(path.join(ROOT_DIR, 'packs', 'misc-scripts'));
         const actionEntries = await readPackEntries(path.join(ROOT_DIR, 'packs', 'action-macros'));
         const tableEntries = await readPackEntries(path.join(ROOT_DIR, 'packs', 'tables'));
+        const actorEntries = await readPackEntries(path.join(ROOT_DIR, 'packs', 'actors'));
 
         assert.equal(worldEntries.length, 1);
         assert.equal(worldEntries[0].key, '!macros!BETWldFaerzSurge');
@@ -199,8 +200,35 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
         assert.ok(betPackFolder);
         assert.deepEqual(
             [...betPackFolder.packs].sort(),
-            ['action-macros', 'misc-scripts', 'tables', 'world-scripts']
+            ['action-macros', 'actors', 'misc-scripts', 'tables', 'world-scripts']
         );
+
+        const actorFolder = actorEntries.find((e) => e.key === '!folders!BETFldWmsAct0000');
+        assert.ok(actorFolder);
+        assert.equal(actorFolder.doc.name, 'Wild Magic Surge');
+        assert.equal(actorFolder.doc.type, 'Actor');
+
+        const actors = actorEntries.filter((e) => e.key.startsWith('!actors!'));
+        const actorItems = actorEntries.filter((e) => e.key.startsWith('!actors.items!'));
+        assert.equal(actors.length, 5);
+
+        const actorMap = new Map(actors.map((e) => [e.doc._id, e.doc]));
+        const actorItemKeySet = new Set(actorItems.map((e) => e.key));
+        assert.deepEqual(
+            actors.map((e) => e.doc.name).sort(),
+            ['Flumph', 'Goat', 'Modron Duodrone', 'Modron Monodrone', 'Unicorn']
+        );
+        for (const actorEntry of actors) {
+            assert.equal(actorEntry.doc.type, 'npc');
+            assert.equal(actorEntry.doc.folder, 'BETFldWmsAct0000');
+            assert.ok(actorEntry.doc.items.length > 0, `Actor ${actorEntry.doc.name} has no items`);
+            for (const itemId of actorEntry.doc.items) {
+                assert.ok(
+                    actorItemKeySet.has(`!actors.items!${actorEntry.doc._id}.${itemId}`),
+                    `Missing embedded item ${itemId} for actor ${actorEntry.doc.name}`
+                );
+            }
+        }
 
         const actionFolder = actionEntries.find((e) => e.key === '!folders!BETFldWildMagic0');
         assert.ok(actionFolder);
@@ -229,9 +257,11 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
         const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
         const actionUuidPattern = /Compendium\.bakana-enhanced-tables\.action-macros\.Macro\.([A-Za-z0-9]+)/g;
         const tableUuidPattern = /Compendium\.bakana-enhanced-tables\.tables\.RollTable\.([A-Za-z0-9]+)/g;
+        const actorUuidPattern = /Compendium\.bakana-enhanced-tables\.actors\.Actor\.([A-Za-z0-9]+)/g;
+        const actorIdPattern = /actorId:\s*"([A-Za-z0-9]{16})"/g;
 
-        for (const macroEntry of actionMacros) {
-            // Verify every action & callback macro compiles with valid JS syntax under Foundry's AsyncFunction scope
+        for (const macroEntry of [...actionMacros, ...worldEntries]) {
+            // Verify every action, callback, and world script compiles with valid JS syntax
             assert.doesNotThrow(
                 () => new AsyncFunction('token', 'actor', 'speaker', 'bet', 'args', macroEntry.doc.command),
                 `Syntax error in macro ${macroEntry.doc.name}`
@@ -246,6 +276,18 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
                 assert.ok(
                     tableMap.has(match[1]),
                     `Macro ${macroEntry.doc.name} references missing RollTable ID ${match[1]}`
+                );
+            }
+            for (const match of macroEntry.doc.command.matchAll(actorUuidPattern)) {
+                assert.ok(
+                    actorMap.has(match[1]),
+                    `Macro ${macroEntry.doc.name} references missing Actor ID ${match[1]}`
+                );
+            }
+            for (const match of macroEntry.doc.command.matchAll(actorIdPattern)) {
+                assert.ok(
+                    actorMap.has(match[1]),
+                    `Macro ${macroEntry.doc.name} references missing Actor ID ${match[1]}`
                 );
             }
         }

@@ -13,7 +13,8 @@ export const COMPENDIUMS = Object.freeze({
     WORLD_SCRIPTS_PACK: `${MODULE_ID}.world-scripts`,
     MISC_SCRIPTS_PACK: `${MODULE_ID}.misc-scripts`,
     TABLES_PACK: `${MODULE_ID}.tables`,
-    ACTION_MACROS_PACK: `${MODULE_ID}.action-macros`
+    ACTION_MACROS_PACK: `${MODULE_ID}.action-macros`,
+    ACTORS_PACK: `${MODULE_ID}.actors`
 });
 
 export const SOCKET_FUNCTIONS = Object.freeze({

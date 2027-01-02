@@ -33,6 +33,9 @@ Built originally for an *Out of the Abyss* campaign where **Faerzress** triggers
     - `Wild Magic Surge` — Complete 25-entry 2024 d100 Wild Magic Surge rollable table pre-linked to the macros in **BET - Action Macros**.
   - **BET - Action Macros** (`bakana-enhanced-tables.action-macros`):
     - `Wild Magic Surge` folder — All 25 automated action macros (`[01-04]` through `[97-100]`) utilizing MidiQOL workflows, DAE timers, and Active Effects, plus 9 MidiQOL/DAE callback macros under `Wild Magic Surge / Effect Callbacks`.
+  - **BET - Actors** (`bakana-enhanced-tables.actors`):
+    - `Wild Magic Surge` folder — Pre-built D&D 5e NPC stat blocks required by Wild Magic Surge macros: `Modron Duodrone`, `Flumph`, `Modron Monodrone`, `Unicorn` (summoned by `[05-08]`), and `Goat` (Polymorph target for `[57-60]`).
+    - Dragging the table and actors from **BET - Tables** and **BET - Actors** into your World sidebars lets you customize them (e.g., token art), and the Faerzress world script + action macros automatically prioritize your World copies while falling back to the bundled compendiums if not yet imported.
 
 ## Requirements
 

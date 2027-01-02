@@ -1,0 +1,210 @@
+{
+  "_id": "BETActWmsDuodron",
+  "name": "Modron Duodrone",
+  "type": "npc",
+  "img": "icons/creatures/magical/construct-iron-golem-blue.webp",
+  "system": {
+    "abilities": {
+      "str": { "value": 11, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "dex": { "value": 13, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "con": { "value": 12, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "int": { "value": 6, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "wis": { "value": 10, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "cha": { "value": 7, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } }
+    },
+    "attributes": {
+      "ac": { "flat": 15, "calc": "natural" },
+      "hp": { "value": 11, "max": 11, "temp": 0, "tempmax": 0, "formula": "2d8 + 2" },
+      "init": { "ability": "", "roll": { "min": null, "max": null, "mode": 0 }, "bonus": "" },
+      "movement": { "burrow": 0, "climb": 0, "fly": 0, "swim": 0, "walk": 30, "units": "ft", "hover": false },
+      "senses": { "darkvision": 0, "blindsight": 0, "tremorsense": 0, "truesight": 120, "units": "ft", "special": "" },
+      "spellcasting": ""
+    },
+    "details": {
+      "biography": {
+        "value": "<p>Medium Construct (Modron), Lawful Neutral. Summoned as a friendly planar visitor by Wild Magic Surge [05-08].</p>",
+        "public": ""
+      },
+      "alignment": "Lawful Neutral",
+      "type": { "value": "construct", "subtype": "Modron", "swarm": "", "custom": "" },
+      "cr": 0.25
+    },
+    "resources": {
+      "legact": { "value": 0, "max": 0 },
+      "legres": { "value": 0, "max": 0 },
+      "lair": { "value": false, "initiative": null }
+    },
+    "skills": {},
+    "traits": {
+      "size": "med",
+      "di": { "value": [], "bypasses": [], "custom": "" },
+      "dr": { "value": [], "bypasses": [], "custom": "" },
+      "dv": { "value": [], "bypasses": [], "custom": "" },
+      "ci": { "value": [], "custom": "" },
+      "languages": { "value": [], "custom": "Modron" }
+    }
+  },
+  "prototypeToken": {
+    "name": "Modron Duodrone",
+    "displayName": 20,
+    "actorLink": false,
+    "width": 1,
+    "height": 1,
+    "disposition": 1,
+    "texture": {
+      "src": "icons/creatures/magical/construct-iron-golem-blue.webp"
+    },
+    "sight": {
+      "enabled": true,
+      "range": 120,
+      "visionMode": "basic"
+    }
+  },
+  "items": [
+    {
+      "_id": "BETItmDuoAxiom00",
+      "name": "Axiomatic Mind",
+      "type": "feat",
+      "img": "icons/magic/symbols/cog-orange-red.webp",
+      "system": {
+        "description": {
+          "value": "<p>The duodrone cannot be compelled to act contrary to its nature or its instructions.</p>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {},
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmDuoDisint0",
+      "name": "Disintegration",
+      "type": "feat",
+      "img": "icons/magic/air/wind-vortex-swirl-purple.webp",
+      "system": {
+        "description": {
+          "value": "<p>When reduced to 0 Hit Points and killed, the modron crumbles into dust, leaving behind any worn or carried equipment.</p>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {},
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmDuoMulti00",
+      "name": "Multiattack",
+      "type": "feat",
+      "img": "icons/skills/melee/blades-crossed-short-brown.webp",
+      "system": {
+        "description": {
+          "value": "<p>The duodrone makes two Clockwork Blade attacks.</p>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {
+          "BETActvDuoMulti0": {
+            "_id": "BETActvDuoMulti0",
+            "type": "utility",
+            "name": "Multiattack",
+            "sort": 0,
+            "activation": { "type": "action", "value": 1, "condition": "", "override": false },
+            "consumption": { "scaling": { "allowed": false }, "targets": [] },
+            "description": { "chatFlavor": "Makes two Clockwork Blade attacks." },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "units": "self", "override": false },
+            "target": { "prompt": false, "template": { "type": "" }, "affects": { "type": "" }, "override": false }
+          }
+        },
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmDuoBlade00",
+      "name": "Clockwork Blade",
+      "type": "weapon",
+      "img": "icons/weapons/daggers/dagger-straight-blue.webp",
+      "system": {
+        "description": {
+          "value": "<p>Melee or Ranged Attack Roll: +3, reach 5 ft. or range 30 ft. Hit: 4 (1d6 + 1) Force damage. After a ranged attack, the blade magically returns to the duodrone's hand.</p>",
+          "chat": ""
+        },
+        "type": { "value": "natural", "baseItem": "" },
+        "equipped": true,
+        "proficient": 1,
+        "identified": true,
+        "properties": ["thr", "ret"],
+        "range": { "value": 30, "long": null, "reach": 5, "units": "ft" },
+        "damage": {
+          "base": {
+            "number": 1,
+            "denomination": 6,
+            "bonus": "",
+            "types": ["force"],
+            "custom": { "enabled": false, "formula": "" }
+          }
+        },
+        "activities": {
+          "BETActvDuoBladeM": {
+            "_id": "BETActvDuoBladeM",
+            "type": "attack",
+            "name": "Melee Attack",
+            "sort": 0,
+            "activation": { "type": "action", "value": 1, "condition": "", "override": false },
+            "consumption": { "scaling": { "allowed": false }, "targets": [] },
+            "description": { "chatFlavor": "" },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "value": 5, "units": "ft", "override": true },
+            "target": {
+              "prompt": true,
+              "template": { "type": "" },
+              "affects": { "count": "1", "type": "creature", "choice": false, "special": "" },
+              "override": false
+            },
+            "attack": {
+              "ability": "dex",
+              "bonus": "",
+              "critical": { "threshold": null },
+              "flat": false,
+              "type": { "value": "melee", "classification": "weapon" }
+            },
+            "damage": { "includeBase": true, "parts": [], "critical": { "bonus": "" } }
+          },
+          "BETActvDuoBladeR": {
+            "_id": "BETActvDuoBladeR",
+            "type": "attack",
+            "name": "Ranged Attack (30 ft.)",
+            "sort": 100000,
+            "activation": { "type": "action", "value": 1, "condition": "", "override": false },
+            "consumption": { "scaling": { "allowed": false }, "targets": [] },
+            "description": { "chatFlavor": "Returns magically to the duodrone's hand." },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "value": 30, "units": "ft", "override": true },
+            "target": {
+              "prompt": true,
+              "template": { "type": "" },
+              "affects": { "count": "1", "type": "creature", "choice": false, "special": "" },
+              "override": false
+            },
+            "attack": {
+              "ability": "dex",
+              "bonus": "",
+              "critical": { "threshold": null },
+              "flat": false,
+              "type": { "value": "ranged", "classification": "weapon" }
+            },
+            "damage": { "includeBase": true, "parts": [], "critical": { "bonus": "" } }
+          }
+        },
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    }
+  ],
+  "effects": [],
+  "ownership": { "default": 2 },
+  "flags": {
+    "bakana-enhanced-tables": {
+      "wildMagicActor": "05-08.1"
+    }
+  }
+}

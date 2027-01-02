@@ -33,7 +33,7 @@ const spells = {
     6: { name: "Levitate", detail: "on self; no Concentration required" },
     7: { name: "Magic Missile", detail: "cast as a 5th-level spell" },
     8: { name: "Mirror Image", detail: "on self" },
-    9: { name: "Polymorph", detail: "on self; failed save transforms into a Goat; no Concentration required" },
+    9: { name: "Polymorph", detail: "on self; failed save transforms into a @UUID[Compendium.bakana-enhanced-tables.actors.Actor.BETActWmsGoat000]{Goat}; no Concentration required" },
     10: { name: "See Invisibility", detail: "on self" }
 };
 const chosen = spells[roll.total] ?? { name: "Spontaneous Spell", detail: "no Concentration required" };

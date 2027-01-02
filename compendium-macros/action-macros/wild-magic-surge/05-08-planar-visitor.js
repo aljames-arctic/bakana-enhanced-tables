@@ -6,6 +6,7 @@
  */
 
 const CLEANUP_MACRO_UUID = "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWmsCb02Desm00";
+const ACTORS_PACK_ID = "bakana-enhanced-tables.actors";
 
 const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
 const casterToken = token ?? bet?.caster?.object ?? targetActor?.getActiveTokens?.(true, false)?.[0] ?? null;
@@ -15,14 +16,24 @@ if (!targetActor || !canvas?.scene) {
 }
 
 const roll = await new Roll("1d4").evaluate();
-const names = {
-    1: "Modron Duodrone",
-    2: "Flumph",
-    3: "Modron Monodrone",
-    4: "Unicorn"
+const visitors = {
+    1: { name: "Modron Duodrone", actorId: "BETActWmsDuodron" },
+    2: { name: "Flumph", actorId: "BETActWmsFlumph0" },
+    3: { name: "Modron Monodrone", actorId: "BETActWmsMonodro" },
+    4: { name: "Unicorn", actorId: "BETActWmsUnicorn" }
 };
-const creatureName = names[roll.total] ?? "Planar Creature";
-const sourceActor = game.actors?.getName(creatureName) ?? null;
+const visitor = visitors[roll.total] ?? visitors[1];
+const creatureName = visitor.name;
+
+// Prefer an existing World Actor (e.g. dragged from BET - Actors or customized by the GM),
+// falling back to importing the bundled stat block from BET - Actors on first summon.
+let sourceActor = game.actors?.getName(creatureName) ?? null;
+if (!sourceActor) {
+    const actorsPack = game.packs?.get(ACTORS_PACK_ID);
+    if (actorsPack && game.actors?.importFromCompendium) {
+        sourceActor = await game.actors.importFromCompendium(actorsPack, visitor.actorId);
+    }
+}
 
 const origin = casterToken?.center ?? {
     x: (canvas.dimensions?.width ?? 1000) / 2,

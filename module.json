@@ -79,6 +79,18 @@
         "ASSISTANT": "OWNER"
       },
       "flags": {}
+    },
+    {
+      "name": "actors",
+      "label": "BET - Actors",
+      "path": "packs/actors",
+      "type": "Actor",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
     }
   ],
   "packFolders": [
@@ -90,7 +102,8 @@
         "world-scripts",
         "misc-scripts",
         "tables",
-        "action-macros"
+        "action-macros",
+        "actors"
       ]
     }
   ],

@@ -200,6 +200,135 @@ async function buildRollTablePack(packDirName, entries) {
     console.log(`Built pack "packs/${packDirName}" with ${entries.length} table(s).`);
 }
 
+/**
+ * Builds a clean Foundry VTT LevelDB Actor compendium pack from source `.json` files,
+ * including Compendium Folders (`!folders!<_id>`), embedded Items (`!actors.items!<actorId>.<itemId>`),
+ * and embedded ActiveEffects (`!actors.effects!<actorId>.<effectId>`).
+ *
+ * @param {string} packDirName Directory name under `packs/`
+ * @param {Array<{ file: string; folder?: string | null }>} entries Manifest actor entries
+ * @param {Array<{ _id: string; name: string; color?: string | null; sorting?: string; folder?: string | null }>} [folders=[]] Manifest folder entries
+ */
+async function buildActorPack(packDirName, entries, folders = []) {
+    const packDir = path.join(ROOT_DIR, 'packs', packDirName);
+    await fs.rm(packDir, { recursive: true, force: true });
+    await fs.mkdir(packDir, { recursive: true });
+
+    const db = new ClassicLevel(packDir, { keyEncoding: 'utf8', valueEncoding: 'utf8' });
+    await db.open();
+
+    const now = Date.now();
+    const baseDir = path.resolve(ROOT_DIR, 'compendium-actors');
+
+    try {
+        for (let idx = 0; idx < folders.length; idx++) {
+            const folder = folders[idx];
+            assertValidId(folder._id, `actor folder "${folder.name}"`);
+            const folderDoc = {
+                _id: folder._id,
+                name: folder.name,
+                type: 'Actor',
+                description: '',
+                folder: folder.folder ?? null,
+                sorting: folder.sorting ?? 'a',
+                sort: idx * 100000,
+                color: folder.color ?? null,
+                flags: {},
+                _stats: buildStats(now)
+            };
+            await db.put(`!folders!${folder._id}`, JSON.stringify(folderDoc));
+        }
+
+        for (let idx = 0; idx < entries.length; idx++) {
+            const entry = entries[idx];
+            const resolvedPath = path.resolve(baseDir, entry.file);
+            if (!resolvedPath.startsWith(baseDir + path.sep)) {
+                throw new Error(`Actor path "${entry.file}" escapes pack source directory`);
+            }
+
+            const rawActor = JSON.parse(await fs.readFile(resolvedPath, 'utf8'));
+            assertValidId(rawActor._id, `actor "${rawActor.name}"`);
+
+            const items = Array.isArray(rawActor.items) ? rawActor.items : [];
+            const itemIds = [];
+
+            for (let itemIdx = 0; itemIdx < items.length; itemIdx++) {
+                const rawItem = items[itemIdx];
+                assertValidId(rawItem._id, `item "${rawItem.name}" on actor "${rawActor.name}"`);
+                itemIds.push(rawItem._id);
+
+                const activities = rawItem.system?.activities ?? {};
+                for (const [actKey, actData] of Object.entries(activities)) {
+                    assertValidId(actKey, `activity key on item "${rawItem.name}" (${rawActor.name})`);
+                    assertValidId(actData?._id, `activity _id on item "${rawItem.name}" (${rawActor.name})`);
+                }
+
+                const normalizedItem = {
+                    _id: rawItem._id,
+                    name: rawItem.name,
+                    type: rawItem.type,
+                    img: rawItem.img ?? 'icons/svg/item-bag.svg',
+                    system: rawItem.system ?? {},
+                    effects: [],
+                    folder: null,
+                    sort: rawItem.sort ?? itemIdx * 100000,
+                    ownership: rawItem.ownership ?? { default: 0 },
+                    flags: rawItem.flags ?? {},
+                    _stats: buildStats(now)
+                };
+                await db.put(
+                    `!actors.items!${rawActor._id}.${rawItem._id}`,
+                    JSON.stringify(normalizedItem)
+                );
+            }
+
+            const effects = Array.isArray(rawActor.effects) ? rawActor.effects : [];
+            const effectIds = [];
+
+            for (const rawEffect of effects) {
+                assertValidId(rawEffect._id, `effect "${rawEffect.name}" on actor "${rawActor.name}"`);
+                effectIds.push(rawEffect._id);
+                await db.put(
+                    `!actors.effects!${rawActor._id}.${rawEffect._id}`,
+                    JSON.stringify({
+                        ...rawEffect,
+                        _stats: buildStats(now)
+                    })
+                );
+            }
+
+            const actorDoc = {
+                _id: rawActor._id,
+                name: rawActor.name,
+                type: rawActor.type ?? 'npc',
+                img: rawActor.img ?? 'icons/svg/mystery-man.svg',
+                system: rawActor.system ?? {},
+                prototypeToken: rawActor.prototypeToken ?? {
+                    name: rawActor.name,
+                    width: 1,
+                    height: 1
+                },
+                items: itemIds,
+                effects: effectIds,
+                folder: entry.folder ?? rawActor.folder ?? null,
+                sort: rawActor.sort ?? idx * 100000,
+                ownership: rawActor.ownership ?? { default: 0 },
+                flags: rawActor.flags ?? {},
+                _stats: buildStats(now)
+            };
+
+            await db.put(`!actors!${rawActor._id}`, JSON.stringify(actorDoc));
+        }
+
+        await db.compactRange('', '\xff');
+    } finally {
+        await db.close();
+    }
+
+    await cleanTransientLevelDbFiles(packDir);
+    console.log(`Built pack "packs/${packDirName}" with ${entries.length} actor(s) and ${folders.length} folder(s).`);
+}
+
 async function main() {
     const rawManifest = await fs.readFile(MANIFEST_PATH, 'utf8');
     const manifest = JSON.parse(rawManifest);
@@ -213,6 +342,7 @@ async function main() {
         manifest.actionMacroFolders ?? []
     );
     await buildRollTablePack('tables', manifest.tables ?? []);
+    await buildActorPack('actors', manifest.actors ?? [], manifest.actorFolders ?? []);
 }
 
 main().catch((err) => {

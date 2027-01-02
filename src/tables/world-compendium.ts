@@ -43,7 +43,8 @@ export async function ensureWorldCompendiumInModuleFolder(
         COMPENDIUMS.WORLD_SCRIPTS_PACK,
         COMPENDIUMS.MISC_SCRIPTS_PACK,
         COMPENDIUMS.TABLES_PACK,
-        COMPENDIUMS.ACTION_MACROS_PACK
+        COMPENDIUMS.ACTION_MACROS_PACK,
+        COMPENDIUMS.ACTORS_PACK
     ]);
 
     if (!moduleFolder) return;

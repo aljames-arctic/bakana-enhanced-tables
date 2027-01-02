@@ -14,6 +14,7 @@
  */
 
 const SURGE_TABLE_NAME = "Wild Magic Surge";
+const BUNDLED_SURGE_TABLE_UUID = "Compendium.bakana-enhanced-tables.tables.RollTable.BETTblWildMagic0";
 const SCENE_FLAG_KEY = "faerzressThreshold";
 
 // Optional: Set to a specific scene name to restrict Faerzress surges to one encounter (null = all scenes).
@@ -44,7 +45,10 @@ async function handleFaerzressSpellCast({ item, actor, token }) {
     if (triggerRoll.total > threshold) return;
 
     const casterToken = token ?? actor.getActiveTokens(true, false)?.[0] ?? null;
-    const surgeTable = game.tables.getName(SURGE_TABLE_NAME);
+    let surgeTable = game.tables.getName(SURGE_TABLE_NAME);
+    if (!surgeTable) {
+        surgeTable = await foundry.utils.fromUuid(BUNDLED_SURGE_TABLE_UUID);
+    }
 
     if (surgeTable) {
         if (bet?.rollTable) {

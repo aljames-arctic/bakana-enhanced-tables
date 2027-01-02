@@ -1,0 +1,415 @@
+{
+  "_id": "BETActWmsUnicorn",
+  "name": "Unicorn",
+  "type": "npc",
+  "img": "icons/creatures/magical/spirit-deer-herd-elm-blue.webp",
+  "system": {
+    "abilities": {
+      "str": { "value": 18, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "dex": { "value": 14, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "con": { "value": 15, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "int": { "value": 11, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "wis": { "value": 17, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
+      "cha": { "value": 16, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } }
+    },
+    "attributes": {
+      "ac": { "flat": 12, "calc": "default" },
+      "hp": { "value": 97, "max": 97, "temp": 0, "tempmax": 0, "formula": "13d10 + 26" },
+      "init": { "ability": "", "roll": { "min": null, "max": null, "mode": 0 }, "bonus": "" },
+      "movement": { "burrow": 0, "climb": 0, "fly": 0, "swim": 0, "walk": 50, "units": "ft", "hover": false },
+      "senses": { "darkvision": 60, "blindsight": 0, "tremorsense": 0, "truesight": 0, "units": "ft", "special": "" },
+      "spellcasting": "cha"
+    },
+    "details": {
+      "biography": {
+        "value": "<p>Large Celestial, Lawful Good. Summoned as a friendly planar visitor by Wild Magic Surge [05-08].</p>",
+        "public": ""
+      },
+      "alignment": "Lawful Good",
+      "type": { "value": "celestial", "subtype": "", "swarm": "", "custom": "" },
+      "cr": 5
+    },
+    "resources": {
+      "legact": { "value": 3, "max": 3 },
+      "legres": { "value": 3, "max": 3 },
+      "lair": { "value": false, "initiative": null }
+    },
+    "skills": {},
+    "traits": {
+      "size": "lg",
+      "di": { "value": ["poison"], "bypasses": [], "custom": "" },
+      "dr": { "value": [], "bypasses": [], "custom": "" },
+      "dv": { "value": [], "bypasses": [], "custom": "" },
+      "ci": { "value": ["charmed", "paralyzed", "poisoned"], "custom": "" },
+      "languages": {
+        "value": ["celestial", "elvish", "sylvan"],
+        "custom": "Telepathy 120 ft."
+      }
+    }
+  },
+  "prototypeToken": {
+    "name": "Unicorn",
+    "displayName": 20,
+    "actorLink": false,
+    "width": 2,
+    "height": 2,
+    "disposition": 1,
+    "texture": {
+      "src": "icons/creatures/magical/spirit-deer-herd-elm-blue.webp"
+    },
+    "sight": {
+      "enabled": true,
+      "range": 60,
+      "visionMode": "darkvision"
+    }
+  },
+  "items": [
+    {
+      "_id": "BETItmUniLegRes0",
+      "name": "Legendary Resistance (3/Day)",
+      "type": "feat",
+      "img": "icons/magic/holy/barrier-shield-winged-cross.webp",
+      "system": {
+        "description": {
+          "value": "<p>If the unicorn fails a saving throw, it can choose to succeed instead.</p>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {
+          "BETActvUniLegRs0": {
+            "_id": "BETActvUniLegRs0",
+            "type": "utility",
+            "name": "Legendary Resistance",
+            "sort": 0,
+            "activation": { "type": "special", "value": null, "condition": "Upon failing a saving throw", "override": false },
+            "consumption": {
+              "scaling": { "allowed": false },
+              "targets": [{ "type": "attribute", "target": "resources.legres.value", "value": "1" }]
+            },
+            "description": { "chatFlavor": "Chooses to succeed on the failed saving throw." },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "units": "self", "override": false },
+            "target": { "prompt": false, "template": { "type": "" }, "affects": { "type": "" }, "override": false }
+          }
+        },
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmUniMagRes0",
+      "name": "Magic Resistance",
+      "type": "feat",
+      "img": "icons/magic/defensive/shield-barrier-glowing-triangle-blue.webp",
+      "system": {
+        "description": {
+          "value": "<p>The unicorn has Advantage on saving throws against spells and other magical effects.</p>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {},
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmUniMulti00",
+      "name": "Multiattack",
+      "type": "feat",
+      "img": "icons/skills/melee/strike-blade-claw-white.webp",
+      "system": {
+        "description": {
+          "value": "<p>The unicorn makes one Hooves attack and one Radiant Horn attack.</p>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {
+          "BETActvUniMulti0": {
+            "_id": "BETActvUniMulti0",
+            "type": "utility",
+            "name": "Multiattack",
+            "sort": 0,
+            "activation": { "type": "action", "value": 1, "condition": "", "override": false },
+            "consumption": { "scaling": { "allowed": false }, "targets": [] },
+            "description": { "chatFlavor": "Makes one Hooves attack and one Radiant Horn attack." },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "units": "self", "override": false },
+            "target": { "prompt": false, "template": { "type": "" }, "affects": { "type": "" }, "override": false }
+          }
+        },
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmUniHooves0",
+      "name": "Hooves",
+      "type": "weapon",
+      "img": "icons/creatures/mammals/horse-hoof-brown.webp",
+      "system": {
+        "description": {
+          "value": "<p>Melee Attack Roll: +7, reach 5 ft. Hit: 11 (2d6 + 4) Bludgeoning damage.</p>",
+          "chat": ""
+        },
+        "type": { "value": "natural", "baseItem": "" },
+        "equipped": true,
+        "proficient": 1,
+        "identified": true,
+        "properties": [],
+        "range": { "value": null, "long": null, "reach": 5, "units": "ft" },
+        "damage": {
+          "base": {
+            "number": 2,
+            "denomination": 6,
+            "bonus": "",
+            "types": ["bludgeoning"],
+            "custom": { "enabled": false, "formula": "" }
+          }
+        },
+        "activities": {
+          "BETActvUniHoove0": {
+            "_id": "BETActvUniHoove0",
+            "type": "attack",
+            "name": "Hooves",
+            "sort": 0,
+            "activation": { "type": "action", "value": 1, "condition": "", "override": false },
+            "consumption": { "scaling": { "allowed": false }, "targets": [] },
+            "description": { "chatFlavor": "" },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "value": 5, "units": "ft", "override": false },
+            "target": {
+              "prompt": true,
+              "template": { "type": "" },
+              "affects": { "count": "1", "type": "creature", "choice": false, "special": "" },
+              "override": false
+            },
+            "attack": {
+              "ability": "str",
+              "bonus": "",
+              "critical": { "threshold": null },
+              "flat": false,
+              "type": { "value": "melee", "classification": "weapon" }
+            },
+            "damage": { "includeBase": true, "parts": [], "critical": { "bonus": "" } }
+          }
+        },
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmUniHorn000",
+      "name": "Radiant Horn",
+      "type": "weapon",
+      "img": "icons/magic/light/beam-rays-yellow-blue-small.webp",
+      "system": {
+        "description": {
+          "value": "<p>Melee Attack Roll: +7, reach 5 ft. Hit: 9 (1d10 + 4) Radiant damage.</p>",
+          "chat": ""
+        },
+        "type": { "value": "natural", "baseItem": "" },
+        "equipped": true,
+        "proficient": 1,
+        "identified": true,
+        "properties": [],
+        "range": { "value": null, "long": null, "reach": 5, "units": "ft" },
+        "damage": {
+          "base": {
+            "number": 1,
+            "denomination": 10,
+            "bonus": "",
+            "types": ["radiant"],
+            "custom": { "enabled": false, "formula": "" }
+          }
+        },
+        "activities": {
+          "BETActvUniHorn00": {
+            "_id": "BETActvUniHorn00",
+            "type": "attack",
+            "name": "Radiant Horn",
+            "sort": 0,
+            "activation": { "type": "action", "value": 1, "condition": "", "override": false },
+            "consumption": { "scaling": { "allowed": false }, "targets": [] },
+            "description": { "chatFlavor": "" },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "value": 5, "units": "ft", "override": false },
+            "target": {
+              "prompt": true,
+              "template": { "type": "" },
+              "affects": { "count": "1", "type": "creature", "choice": false, "special": "" },
+              "override": false
+            },
+            "attack": {
+              "ability": "str",
+              "bonus": "",
+              "critical": { "threshold": null },
+              "flat": false,
+              "type": { "value": "melee", "classification": "weapon" }
+            },
+            "damage": { "includeBase": true, "parts": [], "critical": { "bonus": "" } }
+          }
+        },
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmUniSpells0",
+      "name": "Spellcasting",
+      "type": "feat",
+      "img": "icons/magic/holy/chalice-glowing-gold-water.webp",
+      "system": {
+        "description": {
+          "value": "<p>Charisma spellcasting (Save DC 14), requiring no spell components:</p><ul><li><strong>At Will:</strong> <em>Detect Evil and Good</em>, <em>Druidcraft</em></li><li><strong>1/Day Each:</strong> <em>Calm Emotions</em>, <em>Dispel Evil and Good</em>, <em>Entangle</em>, <em>Pass without Trace</em>, <em>Word of Recall</em></li></ul>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {},
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmUniBless00",
+      "name": "Unicorn's Blessing",
+      "type": "feat",
+      "img": "icons/magic/life/cross-beam-green.webp",
+      "system": {
+        "description": {
+          "value": "<p>Bonus Action (3/Day). Touches another creature with its horn, casting <em>Cure Wounds</em> (2d8 + 3 healing) or <em>Lesser Restoration</em> using Charisma.</p>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {
+          "BETActvUniBlsHl0": {
+            "_id": "BETActvUniBlsHl0",
+            "type": "heal",
+            "name": "Cure Wounds",
+            "sort": 0,
+            "activation": { "type": "bonus", "value": 1, "condition": "", "override": false },
+            "consumption": {
+              "scaling": { "allowed": false },
+              "targets": [{ "type": "itemUses", "value": "1", "target": "" }]
+            },
+            "description": { "chatFlavor": "Touches a creature with its horn to cast Cure Wounds." },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "units": "touch", "override": false },
+            "target": {
+              "prompt": true,
+              "template": { "type": "" },
+              "affects": { "count": "1", "type": "creature", "choice": false, "special": "" },
+              "override": false
+            },
+            "healing": {
+              "number": 2,
+              "denomination": 8,
+              "bonus": "@abilities.cha.mod",
+              "types": ["healing"],
+              "custom": { "enabled": false, "formula": "" }
+            }
+          },
+          "BETActvUniBlsRs0": {
+            "_id": "BETActvUniBlsRs0",
+            "type": "utility",
+            "name": "Lesser Restoration",
+            "sort": 100000,
+            "activation": { "type": "bonus", "value": 1, "condition": "", "override": false },
+            "consumption": {
+              "scaling": { "allowed": false },
+              "targets": [{ "type": "itemUses", "value": "1", "target": "" }]
+            },
+            "description": { "chatFlavor": "Touches a creature with its horn to cast Lesser Restoration." },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "units": "touch", "override": false },
+            "target": {
+              "prompt": true,
+              "template": { "type": "" },
+              "affects": { "count": "1", "type": "creature", "choice": false, "special": "" },
+              "override": false
+            }
+          }
+        },
+        "uses": {
+          "spent": 0,
+          "max": "3",
+          "recovery": [{ "period": "lr", "type": "recoverAll" }]
+        }
+      }
+    },
+    {
+      "_id": "BETItmUniChgHrn0",
+      "name": "Charging Horn",
+      "type": "feat",
+      "img": "icons/skills/movement/feet-winged-boots-glowing-yellow.webp",
+      "system": {
+        "description": {
+          "value": "<p>Legendary Action (Costs 1 Action). Moves up to half its Speed without provoking Opportunity Attacks and makes one Radiant Horn attack.</p>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {
+          "BETActvUniChgHr0": {
+            "_id": "BETActvUniChgHr0",
+            "type": "utility",
+            "name": "Charging Horn",
+            "sort": 0,
+            "activation": { "type": "legendary", "value": 1, "condition": "", "override": false },
+            "consumption": {
+              "scaling": { "allowed": false },
+              "targets": [{ "type": "attribute", "target": "resources.legact.value", "value": "1" }]
+            },
+            "description": { "chatFlavor": "Moves up to 25 ft without Opportunity Attacks and makes one Radiant Horn attack." },
+            "duration": { "units": "inst", "concentration": false, "override": false },
+            "range": { "units": "self", "override": false },
+            "target": { "prompt": false, "template": { "type": "" }, "affects": { "type": "" }, "override": false }
+          }
+        },
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    },
+    {
+      "_id": "BETItmUniShield0",
+      "name": "Shimmering Shield",
+      "type": "feat",
+      "img": "icons/magic/defensive/shield-barrier-glowing-blue.webp",
+      "system": {
+        "description": {
+          "value": "<p>Legendary Action (Costs 2 Actions). Grants itself or one visible creature within 60 feet 10 (3d6) Temporary Hit Points and +2 AC until the end of the unicorn's next turn.</p>",
+          "chat": ""
+        },
+        "type": { "value": "monster", "subtype": "" },
+        "activities": {
+          "BETActvUniShld00": {
+            "_id": "BETActvUniShld00",
+            "type": "heal",
+            "name": "Shimmering Shield",
+            "sort": 0,
+            "activation": { "type": "legendary", "value": 2, "condition": "", "override": false },
+            "consumption": {
+              "scaling": { "allowed": false },
+              "targets": [{ "type": "attribute", "target": "resources.legact.value", "value": "2" }]
+            },
+            "description": { "chatFlavor": "Grants 3d6 Temporary HP and +2 AC until the end of the unicorn's next turn." },
+            "duration": { "units": "turn", "value": "1", "concentration": false, "override": false },
+            "range": { "value": 60, "units": "ft", "override": false },
+            "target": {
+              "prompt": true,
+              "template": { "type": "" },
+              "affects": { "count": "1", "type": "creature", "choice": false, "special": "" },
+              "override": false
+            },
+            "healing": {
+              "number": 3,
+              "denomination": 6,
+              "bonus": "",
+              "types": ["temphp"],
+              "custom": { "enabled": false, "formula": "" }
+            }
+          }
+        },
+        "uses": { "spent": 0, "max": "", "recovery": [] }
+      }
+    }
+  ],
+  "effects": [],
+  "ownership": { "default": 2 },
+  "flags": {
+    "bakana-enhanced-tables": {
+      "wildMagicActor": "05-08.4"
+    }
+  }
+}
