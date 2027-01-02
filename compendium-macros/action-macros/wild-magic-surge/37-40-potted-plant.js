@@ -39,8 +39,10 @@ if (!targetActor.isPolymorphed && targetActor.transformInto) {
         const TransformSettingClass = dnd5e?.dataModels?.settings?.TransformationSetting;
         const transformSettings = TransformSettingClass
             ? new TransformSettingClass({
-                keep: new Set(["hp", "tempHP", "mental", "vision", "spells", "bio", "languages"]),
-                effects: new Set(["all"]),
+                keep: new Set(["hp", "tempHP"]),
+                merge: new Set(),
+                effects: new Set(["origin", "otherOrigin", "spell"]),
+                other: new Set(),
                 transformTokens: true
             })
             : undefined;
