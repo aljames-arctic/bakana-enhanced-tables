@@ -107,6 +107,7 @@ jobs:
             packs/ \
             compendium-macros/ \
             compendium-tables/ \
+            compendium-actors/ \
             src/ \
             styles/ \
             lang/ \
