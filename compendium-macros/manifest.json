@@ -62,7 +62,7 @@
       "_id": "BETWms04Disadv00",
       "name": "[13-16] Potent Spell Save",
       "file": "wild-magic-surge/13-16-potent-spell-save.js",
-      "img": "icons/magic/control/debuff-energy-snare-purple.webp",
+      "img": "icons/magic/unholy/strike-beam-blood-red-purple.webp",
       "folder": "BETFldWildMagic0"
     },
     {
@@ -76,14 +76,14 @@
       "_id": "BETWms06Quicken0",
       "name": "[21-24] Quickened Casting",
       "file": "wild-magic-surge/21-24-quickened-casting.js",
-      "img": "icons/magic/time/hourglass-tilted-glowing-blue.webp",
+      "img": "icons/magic/time/clock-stopwatch-white-blue.webp",
       "folder": "BETFldWildMagic0"
     },
     {
       "_id": "BETWms07Astral00",
       "name": "[25-28] Astral Jaunt",
       "file": "wild-magic-surge/25-28-astral-jaunt.js",
-      "img": "icons/magic/air/fog-gas-smoke-swirling-purple.webp",
+      "img": "icons/magic/control/debuff-energy-hold-pink.webp",
       "folder": "BETFldWildMagic0"
     },
     {
@@ -104,21 +104,21 @@
       "_id": "BETWms10Plant000",
       "name": "[37-40] Potted Plant",
       "file": "wild-magic-surge/37-40-potted-plant.js",
-      "img": "icons/consumables/plants/leaf-sprout-green.webp",
+      "img": "icons/magic/nature/plant-sprout-snow-green.webp",
       "folder": "BETFldWildMagic0"
     },
     {
       "_id": "BETWms11BlinkTp0",
       "name": "[41-44] Bonus Action Teleport",
       "file": "wild-magic-surge/41-44-bonus-action-teleport.js",
-      "img": "icons/magic/movement/chevrons-down-sky.webp",
+      "img": "icons/magic/control/debuff-energy-snare-brown.webp",
       "folder": "BETFldWildMagic0"
     },
     {
       "_id": "BETWms12Invis000",
       "name": "[45-48] Group Invisibility",
       "file": "wild-magic-surge/45-48-group-invisibility.js",
-      "img": "icons/magic/air/fog-gas-smoke-white.webp",
+      "img": "icons/magic/air/fog-gas-smoke-dense-gray.webp",
       "folder": "BETFldWildMagic0"
     },
     {
@@ -132,7 +132,7 @@
       "_id": "BETWms14Action00",
       "name": "[53-56] Extra Action",
       "file": "wild-magic-surge/53-56-extra-action.js",
-      "img": "icons/magic/movement/trail-streak-yellow.webp",
+      "img": "icons/magic/control/buff-flight-wings-runes-purple.webp",
       "folder": "BETFldWildMagic0"
     },
     {
@@ -167,7 +167,7 @@
       "_id": "BETWms19Tele6000",
       "name": "[73-76] Instant Teleport",
       "file": "wild-magic-surge/73-76-instant-teleport.js",
-      "img": "icons/magic/movement/portal-vortex-teal.webp",
+      "img": "icons/magic/air/air-burst-spiral-large-pink.webp",
       "folder": "BETFldWildMagic0"
     },
     {
@@ -188,14 +188,14 @@
       "_id": "BETWms22Drain000",
       "name": "[85-88] Necrotic Siphon",
       "file": "wild-magic-surge/85-88-necrotic-siphon.js",
-      "img": "icons/magic/death/skeleton-skull-glowing-purple.webp",
+      "img": "icons/magic/unholy/strike-beam-blood-red-gray.webp",
       "folder": "BETFldWildMagic0"
     },
     {
       "_id": "BETWms23Bolt0000",
       "name": "[89-92] Chain Lightning Arcs",
       "file": "wild-magic-surge/89-92-chain-lightning-arcs.js",
-      "img": "icons/magic/lightning/bolt-cloud-sky-blue.webp",
+      "img": "icons/magic/lightning/bolt-forked-large-blue.webp",
       "folder": "BETFldWildMagic0"
     },
     {
@@ -230,14 +230,14 @@
       "_id": "BETWmsCb04Potent",
       "name": "Wild Magic: Potent Surge (OnUse)",
       "file": "wild-magic-surge/callbacks/13-16-potent-surge-onuse.js",
-      "img": "icons/magic/control/debuff-energy-snare-purple.webp",
+      "img": "icons/magic/unholy/strike-beam-blood-red-purple.webp",
       "folder": "BETFldWmsCb00000"
     },
     {
       "_id": "BETWmsCb07Astral",
       "name": "Wild Magic: Astral Jaunt Return (DAE)",
       "file": "wild-magic-surge/callbacks/25-28-astral-jaunt-return-dae.js",
-      "img": "icons/magic/air/fog-gas-smoke-swirling-purple.webp",
+      "img": "icons/magic/control/debuff-energy-hold-pink.webp",
       "folder": "BETFldWmsCb00000"
     },
     {
@@ -251,14 +251,14 @@
       "_id": "BETWmsCb10Plant0",
       "name": "Wild Magic: Potted Plant Break (OnUse)",
       "file": "wild-magic-surge/callbacks/37-40-potted-plant-break-onuse.js",
-      "img": "icons/consumables/plants/leaf-sprout-green.webp",
+      "img": "icons/magic/nature/plant-sprout-snow-green.webp",
       "folder": "BETFldWmsCb00000"
     },
     {
       "_id": "BETWmsCb12Invis0",
       "name": "Wild Magic: Vanishing Mist Break (OnUse)",
       "file": "wild-magic-surge/callbacks/45-48-vanishing-mist-break-onuse.js",
-      "img": "icons/magic/air/fog-gas-smoke-white.webp",
+      "img": "icons/magic/air/fog-gas-smoke-dense-gray.webp",
       "folder": "BETFldWmsCb00000"
     },
     {

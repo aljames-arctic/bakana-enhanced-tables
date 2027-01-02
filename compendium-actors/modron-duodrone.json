@@ -80,7 +80,7 @@
       "_id": "BETItmDuoDisint0",
       "name": "Disintegration",
       "type": "feat",
-      "img": "icons/magic/air/wind-vortex-swirl-blue.webp",
+      "img": "icons/magic/air/air-burst-spiral-large-pink.webp",
       "system": {
         "description": {
           "value": "<p>When reduced to 0 Hit Points and killed, the modron crumbles into dust, leaving behind any worn or carried equipment.</p>",
@@ -95,7 +95,7 @@
       "_id": "BETItmDuoMulti00",
       "name": "Multiattack",
       "type": "feat",
-      "img": "icons/skills/melee/swords-parry-block-blue.webp",
+      "img": "icons/skills/melee/weapons-crossed-swords-purple.webp",
       "system": {
         "description": {
           "value": "<p>The duodrone makes two Clockwork Blade attacks.</p>",

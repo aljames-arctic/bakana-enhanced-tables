@@ -11,7 +11,7 @@ const existing = targetActor.effects.find((e) => e.name === effectName);
 
 const effectData = {
     name: effectName,
-    img: "icons/magic/movement/chevrons-down-sky.webp",
+    img: "icons/magic/control/debuff-energy-snare-brown.webp",
     description: "<p>For 1 minute, you can teleport up to 20 feet as a Bonus Action on each of your turns.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     duration: {

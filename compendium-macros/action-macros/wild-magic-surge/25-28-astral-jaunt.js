@@ -23,7 +23,7 @@ const existing = targetActor.effects.find((e) => e.name === effectName);
 
 const effectData = {
     name: effectName,
-    img: "icons/magic/air/fog-gas-smoke-swirling-purple.webp",
+    img: "icons/magic/control/debuff-energy-hold-pink.webp",
     description: "<p>Transported to the Astral Plane until the end of your next turn, then return to your previous space (or the nearest unoccupied space).</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     duration: {

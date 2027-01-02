@@ -17,7 +17,7 @@ const existing = targetActor.effects.find((e) => e.name === effectName);
 
 const effectData = {
     name: effectName,
-    img: "icons/magic/control/debuff-energy-snare-purple.webp",
+    img: "icons/magic/unholy/strike-beam-blood-red-purple.webp",
     description: "<p>Targets have Disadvantage on saving throws against the next saving-throw spell you cast within 1 minute.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     duration: {

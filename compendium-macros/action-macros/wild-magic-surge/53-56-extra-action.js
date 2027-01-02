@@ -11,7 +11,7 @@ const existing = targetActor.effects.find((e) => e.name === effectName);
 
 const effectData = {
     name: effectName,
-    img: "icons/magic/movement/trail-streak-yellow.webp",
+    img: "icons/magic/control/buff-flight-wings-runes-purple.webp",
     description: "<p>You may take one additional Action on this turn.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     duration: {

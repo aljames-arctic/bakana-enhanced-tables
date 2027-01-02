@@ -48,7 +48,7 @@ const existing = targetActor.effects.find((e) => e.name === effectName);
 
 const effectData = {
     name: effectName,
-    img: "icons/consumables/plants/leaf-sprout-green.webp",
+    img: "icons/magic/nature/plant-sprout-snow-green.webp",
     description: "<p>Transformed into a potted plant until the start of your next turn: Incapacitated and Vulnerable to all damage. Dropping to 0 HP breaks the pot and reverts your form.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     statuses: ["incapacitated"],

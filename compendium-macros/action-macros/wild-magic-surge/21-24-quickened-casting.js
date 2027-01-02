@@ -11,7 +11,7 @@ const existing = targetActor.effects.find((e) => e.name === effectName);
 
 const effectData = {
     name: effectName,
-    img: "icons/magic/time/hourglass-tilted-glowing-blue.webp",
+    img: "icons/magic/time/clock-stopwatch-white-blue.webp",
     description: "<p>For 1 minute, your spells with a casting time of 1 Action have a casting time of 1 Bonus Action.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     duration: {

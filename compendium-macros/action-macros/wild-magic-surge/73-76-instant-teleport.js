@@ -13,7 +13,7 @@ const existing = targetActor.effects.find((e) => e.name === effectName);
 
 const effectData = {
     name: effectName,
-    img: "icons/magic/movement/portal-vortex-teal.webp",
+    img: "icons/magic/air/air-burst-spiral-large-pink.webp",
     description: "<p>Immediately teleport up to 60 feet to an unoccupied space you can see.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     duration: {

@@ -35,7 +35,7 @@ for (const rec of recipients) {
     const existing = rec.effects.find((e) => e.name === effectName);
     const effectData = {
         name: effectName,
-        img: "icons/magic/air/fog-gas-smoke-white.webp",
+        img: "icons/magic/air/fog-gas-smoke-dense-gray.webp",
         description: "<p>Invisible for 1 minute. Ends immediately after you make an attack roll, deal damage, or cast a spell.</p>",
         origin: bet?.table?.uuid ?? targetActor.uuid,
         statuses: ["invisible"],

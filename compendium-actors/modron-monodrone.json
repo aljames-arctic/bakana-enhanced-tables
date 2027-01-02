@@ -80,7 +80,7 @@
       "_id": "BETItmMonDisint0",
       "name": "Disintegration",
       "type": "feat",
-      "img": "icons/magic/air/wind-vortex-swirl-blue.webp",
+      "img": "icons/magic/air/air-burst-spiral-large-pink.webp",
       "system": {
         "description": {
           "value": "<p>When reduced to 0 Hit Points and killed, the modron crumbles into dust, leaving behind any worn or carried equipment.</p>",
@@ -95,7 +95,7 @@
       "_id": "BETItmMonGear000",
       "name": "Gear",
       "type": "weapon",
-      "img": "icons/skills/melee/blade-tip-orange.webp",
+      "img": "icons/magic/control/buff-strength-muscle-damage-orange.webp",
       "system": {
         "description": {
           "value": "<p>Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Force damage.</p>",
@@ -150,7 +150,7 @@
       "_id": "BETItmMonFling00",
       "name": "Gear Flinger",
       "type": "weapon",
-      "img": "icons/magic/movement/trail-streak-impact-blue.webp",
+      "img": "icons/magic/lightning/bolt-forked-large-blue.webp",
       "system": {
         "description": {
           "value": "<p>Ranged Attack Roll: +4, range 120 ft. Hit: 6 (1d8 + 2) Force damage.</p>",

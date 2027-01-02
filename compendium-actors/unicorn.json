@@ -114,7 +114,7 @@
       "_id": "BETItmUniMulti00",
       "name": "Multiattack",
       "type": "feat",
-      "img": "icons/skills/melee/swords-parry-block-blue.webp",
+      "img": "icons/skills/melee/weapons-crossed-swords-purple.webp",
       "system": {
         "description": {
           "value": "<p>The unicorn makes one Hooves attack and one Radiant Horn attack.</p>",
@@ -334,7 +334,7 @@
       "_id": "BETItmUniChgHrn0",
       "name": "Charging Horn",
       "type": "feat",
-      "img": "icons/skills/movement/feet-winged-boots-brown.webp",
+      "img": "icons/magic/control/buff-flight-wings-runes-purple.webp",
       "system": {
         "description": {
           "value": "<p>Legendary Action (Costs 1 Action). Moves up to half its Speed without provoking Opportunity Attacks and makes one Radiant Horn attack.</p>",
