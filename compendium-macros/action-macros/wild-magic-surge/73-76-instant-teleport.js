@@ -8,23 +8,37 @@ const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
 const targetToken = token ?? bet?.caster?.object ?? targetActor?.getActiveTokens?.(true, false)?.[0] ?? null;
 if (!targetActor) return;
 
-const inCombat = Boolean(game.combat?.started);
+const activeCombat = game.combat?.started ? game.combat : null;
+const targetCombatant = activeCombat?.getCombatantsByActor?.(targetActor)?.[0] ?? null;
 const effectName = "Wild Magic: Phase Shift";
 const existing = targetActor.effects.find((e) => e.name === effectName);
+
+const start = activeCombat
+    ? {
+        combat: activeCombat.id,
+        combatant: targetCombatant?.id ?? activeCombat.combatant?.id ?? null,
+        round: activeCombat.round,
+        turn: activeCombat.turn,
+        time: game.time.worldTime
+    }
+    : {
+        combat: null,
+        combatant: null,
+        round: null,
+        turn: null,
+        time: game.time.worldTime
+    };
 
 const effectData = {
     name: effectName,
     img: "icons/magic/air/air-burst-spiral-large-pink.webp",
     description: "<p>Immediately teleport up to 60 feet to an unoccupied space you can see.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: inCombat
-        ? { value: 1, units: "turns", expiry: "turnEnd" }
-        : { value: 6, units: "seconds" },
-    start: {
-        round: game.combat?.round ?? null,
-        turn: game.combat?.turn ?? null,
-        time: game.time.worldTime
-    },
+    disabled: false,
+    duration: activeCombat
+        ? { value: null, units: "turns", expiry: "targetEnd", expired: false }
+        : { value: 6, units: "seconds", expired: false },
+    start,
     system: { changes: [] },
     flags: {
         dae: {
@@ -37,6 +51,7 @@ const effectData = {
 
 if (existing) {
     await existing.update({
+        disabled: false,
         description: effectData.description,
         duration: effectData.duration,
         start: effectData.start

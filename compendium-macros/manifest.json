@@ -264,7 +264,7 @@
     },
     {
       "_id": "BETWmsCb10Plant0",
-      "name": "Wild Magic: Potted Plant Break (OnUse)",
+      "name": "Wild Magic: Potted Plant Revert (DAE/OnUse)",
       "file": "wild-magic-surge/callbacks/37-40-potted-plant-break-onuse.js",
       "img": "icons/magic/nature/plant-sprout-snow-green.webp",
       "folder": "BETFldWmsCb00000"
@@ -323,6 +323,10 @@
     },
     {
       "file": "goat.json",
+      "folder": "BETFldWmsAct0000"
+    },
+    {
+      "file": "potted-plant.json",
       "folder": "BETFldWmsAct0000"
     }
   ]

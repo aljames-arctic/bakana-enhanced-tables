@@ -46,10 +46,13 @@ const effectData = {
     description: `<p>Poisoned for ${hours} ${hours === 1 ? "hour" : "hours"} (1d4) from a Wild Magic Surge.</p>`,
     origin: bet?.table?.uuid ?? casterActor?.uuid,
     statuses: ["poisoned"],
-    duration: { value: seconds, units: "seconds" },
+    disabled: false,
+    duration: { value: seconds, units: "seconds", expired: false },
     start: {
-        round: game.combat?.round ?? null,
-        turn: game.combat?.turn ?? null,
+        combat: null,
+        combatant: null,
+        round: null,
+        turn: null,
         time: game.time.worldTime
     },
     system: { changes: [] },
@@ -67,6 +70,7 @@ const effectData = {
 
 if (existing) {
     await existing.update({
+        disabled: false,
         description: effectData.description,
         duration: effectData.duration,
         start: effectData.start,

@@ -37,10 +37,10 @@ const WMS_VERIFICATION_HINTS = {
     "13-16": "Adds 'Wild Magic: Potent Surge' (preCheckSaves). Cast a saving-throw spell while this dialog is open to confirm target Disadvantage & auto-consumption.",
     "17-20": "Rolls 1d8 whimsical quirk (roll 2 enlarges size, roll 6 grants Perception Advantage). Use 'Run Again' to sample outcomes.",
     "21-24": "Adds 1-minute 'Wild Magic: Quickened Casting' timer effect.",
-    "25-28": "Adds 'Wild Magic: Astral Jaunt' (DAE turnEnd) and hides caster token. Deleting the effect (or Pass & Clean) should trigger DAE 'off' and restore visibility/position.",
+    "25-28": "Adds 'Wild Magic: Astral Jaunt' (Temporary effect lasting until end of your next turn) and hides caster token. Deleting the effect or advancing past your next turn restores visibility/position.",
     "29-32": "Adds 'Wild Magic: Maximized Spell' (postDamageRoll). Cast a damaging spell while this dialog is open to verify max damage dice & auto-consumption.",
     "33-36": "Adds 1-minute 'Wild Magic: Resistance to All' (dr.all or 13 damage types) + optional JB2A blue shield FX.",
-    "37-40": "Adds 'Wild Magic: Potted Plant' (Incapacitated + All-Damage Vulnerability + isDamaged 0-HP break callback).",
+    "37-40": "Transforms caster & token into the bundled Potted Plant via dnd5e transformInto (Incapacitated + All-Damage Vulnerability). Test taking damage before reverting (turn start or 0 HP) to verify exact HP retention.",
     "41-44": "Adds 1-minute 'Wild Magic: Blink Step' timer effect.",
     "45-48": "Adds 'Wild Magic: Vanishing Mist' (Invisible) to caster + up to 3 targeted tokens in 30 ft. Making an attack, dealing damage, or casting a spell removes it.",
     "49-52": "Adds 'Wild Magic: Spectral Shield' (+2 AC + isTargeted Magic Missile immunity). Target caster with Magic Missile to verify immunity.",
@@ -51,9 +51,9 @@ const WMS_VERIFICATION_HINTS = {
     "69-72": "Adds 'Wild Magic: Frightened' with combat-aware duration + optional JB2A fear FX.",
     "73-76": "Adds turn-end 'Wild Magic: Phase Shift' reminder effect and teleport notification.",
     "77-80": "Picks a random living token within 60 ft (other than caster) and applies 'Wild Magic: Poisoned' for 1d4 hours + optional JB2A poison puff FX.",
-    "81-84": "Adds 'Wild Magic: Blinding Radiance' (DAE on/off): sets 30-ft bright light and blinds creatures ending their turn within 5 ft. Deleting AE restores original light.",
-    "85-88": "Rolls 1d10 Necrotic per targeted token in 30 ft (up to 3), applies via MidiQOL, and heals caster. Target 1-3 tokens before running.",
-    "89-92": "Rolls 4d10 Lightning per targeted token in 30 ft (up to 3) and applies via MidiQOL. Target 1-3 tokens before running.",
+    "81-84": "Adds 'Wild Magic: Blinding Radiance' (DAE on/off): sets 30-ft bright light and blinds creatures ending their turn within 5 ft across consecutive rounds. Deleting AE restores original light.",
+    "85-88": "Rolls 1d10 Necrotic per targeted token in 30 ft (up to 3), applies via MidiQOL (or native applyDamage), and heals caster. Target 1-3 tokens before running.",
+    "89-92": "Rolls 4d10 Lightning per targeted token in 30 ft (up to 3), plays eskie.effect.chainLightning if Eskie Macro Pack is active, and applies damage. Target 1-3 tokens before running.",
     "93-96": "Applies 1-minute 'Wild Magic: Piercing Vulnerability' to caster and all living tokens within 30 ft + optional JB2A explosion FX.",
     "97-100": "Rolls 1d6 boon (1-2 heal 2d10, 3-4 restore lowest slot, 5 restore Sorcery Points, 6 apply all 8 quirks from 17-20). Use 'Run Again' to test outcomes."
 };
@@ -255,9 +255,22 @@ function diffWorldSnapshot(snapshot, casterToken) {
     }
 
     const tokenChanges = [];
-    if (snapshot.casterTokenState && casterToken?.document) {
+    const liveCasterDoc = snapshot.casterTokenState?.id
+        ? (canvas?.scene?.tokens?.get(snapshot.casterTokenState.id) ?? casterToken?.document)
+        : casterToken?.document;
+
+    if (liveCasterDoc?.actor && !snapshot.trackedActors.has(liveCasterDoc.actor.id)) {
+        tokenChanges.push(`Transformed actor: ${liveCasterDoc.actor.name}`);
+        for (const eff of liveCasterDoc.actor.effects ?? []) {
+            if (eff.getFlag?.(MODULE_ID, "wildMagicSurge")) {
+                addedEffects.push({ actor: liveCasterDoc.actor, effect: eff });
+            }
+        }
+    }
+
+    if (snapshot.casterTokenState && liveCasterDoc) {
         const before = snapshot.casterTokenState;
-        const after = casterToken.document;
+        const after = liveCasterDoc;
         if (Boolean(after.hidden) !== before.hidden) {
             tokenChanges.push(`Hidden: ${before.hidden} -> ${Boolean(after.hidden)}`);
         }
@@ -283,7 +296,21 @@ function diffWorldSnapshot(snapshot, casterToken) {
 }
 
 async function cleanupWorldSnapshot(snapshot, casterToken) {
-    // 1. Delete newly created ActiveEffects first so DAE "off" callbacks execute naturally.
+    // 1. Delete newly created ActiveEffects first so DAE "off" callbacks execute naturally
+    //    (including on a newly created polymorphed actor such as Potted Plant).
+    const liveCasterDoc = snapshot.casterTokenState?.id
+        ? (canvas?.scene?.tokens?.get(snapshot.casterTokenState.id) ?? casterToken?.document)
+        : casterToken?.document;
+
+    if (liveCasterDoc?.actor && !snapshot.trackedActors.has(liveCasterDoc.actor.id)) {
+        const wmEffects = Array.from(liveCasterDoc.actor.effects ?? [])
+            .filter((e) => e.getFlag?.(MODULE_ID, "wildMagicSurge"))
+            .map((e) => e.id);
+        if (wmEffects.length > 0) {
+            await liveCasterDoc.actor.deleteEmbeddedDocuments("ActiveEffect", wmEffects);
+        }
+    }
+
     for (const [, entry] of snapshot.trackedActors) {
         const toDelete = [];
         for (const eff of entry.actor.effects ?? []) {
@@ -297,7 +324,16 @@ async function cleanupWorldSnapshot(snapshot, casterToken) {
     }
 
     // Give DAE macro.execute("off") hooks a moment to finish cleanup cleanly.
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+
+    // If the caster is still polymorphed (e.g. DAE inactive), revert to original form cleanly.
+    const postCleanupCasterDoc = snapshot.casterTokenState?.id
+        ? (canvas?.scene?.tokens?.get(snapshot.casterTokenState.id) ?? casterToken?.document)
+        : casterToken?.document;
+    if (postCleanupCasterDoc?.actor?.isPolymorphed && postCleanupCasterDoc.actor.revertOriginalForm) {
+        await postCleanupCasterDoc.actor.revertOriginalForm({ renderSheet: false });
+        await new Promise((resolve) => setTimeout(resolve, 200));
+    }
 
     // 2. Remove any temporary tokens still remaining on the active scene.
     if (canvas?.scene) {

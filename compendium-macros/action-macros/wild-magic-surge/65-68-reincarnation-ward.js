@@ -14,10 +14,13 @@ const effectData = {
     img: "icons/magic/life/heart-glowing-red.webp",
     description: "<p>If you die within 1 hour, you immediately return to life as if by the <em>Reincarnate</em> spell.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: { value: 3600, units: "seconds" },
+    disabled: false,
+    duration: { value: 3600, units: "seconds", expired: false },
     start: {
-        round: game.combat?.round ?? null,
-        turn: game.combat?.turn ?? null,
+        combat: null,
+        combatant: null,
+        round: null,
+        turn: null,
         time: game.time.worldTime
     },
     system: { changes: [] },
@@ -32,6 +35,7 @@ const effectData = {
 
 if (existing) {
     await existing.update({
+        disabled: false,
         description: effectData.description,
         duration: effectData.duration,
         start: effectData.start

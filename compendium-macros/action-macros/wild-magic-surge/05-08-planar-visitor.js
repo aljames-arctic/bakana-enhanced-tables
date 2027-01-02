@@ -75,7 +75,8 @@ if (sourceActor) {
     spawnedTokenDoc = created?.[0] ?? null;
 }
 
-const inCombat = Boolean(game.combat?.started);
+const activeCombat = game.combat?.started ? game.combat : null;
+const targetCombatant = activeCombat?.getCombatantsByActor?.(targetActor)?.[0] ?? null;
 const changes = spawnedTokenDoc
     ? [
         {
@@ -87,18 +88,33 @@ const changes = spawnedTokenDoc
     ]
     : [];
 
+const start = activeCombat
+    ? {
+        combat: activeCombat.id,
+        combatant: targetCombatant?.id ?? activeCombat.combatant?.id ?? null,
+        round: activeCombat.round,
+        turn: activeCombat.turn,
+        time: game.time.worldTime
+    }
+    : {
+        combat: null,
+        combatant: null,
+        round: null,
+        turn: null,
+        time: game.time.worldTime
+    };
+
 await targetActor.createEmbeddedDocuments("ActiveEffect", [
     {
         name: `Wild Magic: Friendly ${creatureName}`,
         img: "icons/creatures/abilities/wings-birdlike-blue.webp",
         description: `<p>A friendly <strong>${creatureName}</strong> (GM-controlled) appears in a random unoccupied space within 60 feet and vanishes after 1 minute.</p>`,
         origin: bet?.table?.uuid ?? targetActor.uuid,
-        duration: inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" },
-        start: {
-            round: game.combat?.round ?? null,
-            turn: game.combat?.turn ?? null,
-            time: game.time.worldTime
-        },
+        disabled: false,
+        duration: activeCombat
+            ? { value: 10, units: "rounds", expired: false }
+            : { value: 60, units: "seconds", expired: false },
+        start,
         system: { changes },
         flags: {
             world: { summonedTokenUuid: spawnedTokenDoc?.uuid ?? null },

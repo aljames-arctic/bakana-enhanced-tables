@@ -223,13 +223,13 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
 
         const actors = actorEntries.filter((e) => e.key.startsWith('!actors!'));
         const actorItems = actorEntries.filter((e) => e.key.startsWith('!actors.items!'));
-        assert.equal(actors.length, 5);
+        assert.equal(actors.length, 6);
 
         const actorMap = new Map(actors.map((e) => [e.doc._id, e.doc]));
         const actorItemKeySet = new Set(actorItems.map((e) => e.key));
         assert.deepEqual(
             actors.map((e) => e.doc.name).sort(),
-            ['Flumph', 'Goat', 'Modron Duodrone', 'Modron Monodrone', 'Unicorn']
+            ['Flumph', 'Goat', 'Modron Duodrone', 'Modron Monodrone', 'Potted Plant', 'Unicorn']
         );
         for (const actorEntry of actors) {
             assert.equal(actorEntry.doc.type, 'npc');
@@ -329,6 +329,11 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
                 'midiData'
             ]);
             verifyMacroReferences(macroEntry, ['speaker', 'actor', 'token', 'character', 'item', 'args', 'scope']);
+            assert.equal(
+                macroEntry.doc.command.includes('ACTIVE_EFFECT_MODES'),
+                false,
+                `Callback macro ${macroEntry.doc.name} still uses legacy v13 CONST.ACTIVE_EFFECT_MODES`
+            );
         }
         for (const macroEntry of [...worldEntries, ...miscMacros]) {
             verifyMacroReferences(macroEntry, ['speaker', 'actor', 'token', 'character', 'scope']);

@@ -15,13 +15,16 @@ if (!targetActor) {
     return;
 }
 
-const inCombat = Boolean(game.combat?.started);
+const activeCombat = game.combat?.started ? game.combat : null;
+const targetCombatant = activeCombat?.getCombatantsByActor?.(targetActor)?.[0] ?? null;
 const effectName = "Wild Magic: Blinding Radiance";
 const existing = targetActor.effects.find((e) => e.name === effectName);
 
-const originalLight = targetToken?.document?.light?.toObject
+// Preserve original pre-radiance lighting if refreshing an already-active effect
+const existingOriginalLight = existing?.getFlag("world", "originalLight") ?? null;
+const originalLight = existingOriginalLight ?? (targetToken?.document?.light?.toObject
     ? targetToken.document.light.toObject()
-    : (targetToken?.document?.light ? foundry.utils.deepClone(targetToken.document.light) : null);
+    : (targetToken?.document?.light ? foundry.utils.deepClone(targetToken.document.light) : null));
 
 const changes = [
     {
@@ -32,17 +35,32 @@ const changes = [
     }
 ];
 
+const start = activeCombat
+    ? {
+        combat: activeCombat.id,
+        combatant: targetCombatant?.id ?? activeCombat.combatant?.id ?? null,
+        round: activeCombat.round,
+        turn: activeCombat.turn,
+        time: game.time.worldTime
+    }
+    : {
+        combat: null,
+        combatant: null,
+        round: null,
+        turn: null,
+        time: game.time.worldTime
+    };
+
 const effectData = {
     name: effectName,
     img: "icons/magic/light/explosion-star-large-orange.webp",
     description: "<p>You radiate 30-foot Bright Light for 1 minute. Any creature ending its turn within 5 feet of you is Blinded until the end of its next turn.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" },
-    start: {
-        round: game.combat?.round ?? null,
-        turn: game.combat?.turn ?? null,
-        time: game.time.worldTime
-    },
+    disabled: false,
+    duration: activeCombat
+        ? { value: 10, units: "rounds", expired: false }
+        : { value: 60, units: "seconds", expired: false },
+    start,
     system: { changes },
     flags: {
         world: {
@@ -61,10 +79,12 @@ const effectData = {
 
 if (existing) {
     await existing.update({
+        disabled: false,
         description: effectData.description,
         duration: effectData.duration,
         start: effectData.start,
-        "system.changes": changes
+        "system.changes": changes,
+        flags: effectData.flags
     });
 } else {
     await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);

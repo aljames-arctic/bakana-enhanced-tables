@@ -21,15 +21,12 @@ const affectedTokens = (canvas?.tokens?.placeables ?? []).filter((t) => {
     return distance <= 30;
 });
 
-const inCombat = Boolean(game.combat?.started);
+const activeCombat = game.combat?.started ? game.combat : null;
 const effectName = "Wild Magic: Piercing Vulnerability";
 const description = "<p>Vulnerable to Piercing damage for 1 minute.</p>";
-const duration = inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" };
-const start = {
-    round: game.combat?.round ?? null,
-    turn: game.combat?.turn ?? null,
-    time: game.time.worldTime
-};
+const duration = activeCombat
+    ? { value: 10, units: "rounds", expired: false }
+    : { value: 60, units: "seconds", expired: false };
 const changes = [
     {
         key: "system.traits.dv.value",
@@ -47,12 +44,30 @@ for (const targetToken of affectedTokens) {
     if (seenActorIds.has(targetActor.id)) continue;
     seenActorIds.add(targetActor.id);
 
+    const targetCombatant = activeCombat?.getCombatantsByActor?.(targetActor)?.[0] ?? null;
+    const start = activeCombat
+        ? {
+            combat: activeCombat.id,
+            combatant: targetCombatant?.id ?? activeCombat.combatant?.id ?? null,
+            round: activeCombat.round,
+            turn: activeCombat.turn,
+            time: game.time.worldTime
+        }
+        : {
+            combat: null,
+            combatant: null,
+            round: null,
+            turn: null,
+            time: game.time.worldTime
+        };
+
     const existing = targetActor.effects.find((e) => e.name === effectName);
     const effectData = {
         name: effectName,
         img: "icons/weapons/daggers/dagger-straight-blue.webp",
         description,
         origin: bet?.table?.uuid ?? casterActor?.uuid,
+        disabled: false,
         duration,
         start,
         system: { changes },
@@ -66,7 +81,7 @@ for (const targetToken of affectedTokens) {
     };
 
     if (existing) {
-        await existing.update({ description, duration, start, "system.changes": changes });
+        await existing.update({ disabled: false, description, duration, start, "system.changes": changes });
     } else {
         await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);
     }

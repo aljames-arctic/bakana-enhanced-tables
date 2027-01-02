@@ -1,6 +1,6 @@
 /**
  * Wild Magic Surge [69-72] — Sudden Dread / Frightened (Foundry v14 ActiveEffect V2)
- * Applies the Frightened condition until the end of the caster's next turn (targetEnd)
+ * Applies the Frightened condition until the end of the caster's next turn
  * with optional JB2A visual polish.
  */
 
@@ -11,7 +11,37 @@ if (!targetActor) {
     return;
 }
 
-const inCombat = Boolean(game.combat?.started);
+const activeCombat = game.combat?.started ? game.combat : null;
+const targetCombatant = activeCombat?.getCombatantsByActor?.(targetActor)?.[0] ?? null;
+const targetTurnIdx = targetCombatant
+    ? activeCombat.turns.findIndex((c) => c.id === targetCombatant.id)
+    : -1;
+const hasUpcomingTurnThisRound = Boolean(
+    activeCombat && targetTurnIdx >= 0 && targetTurnIdx > (activeCombat.turn ?? -1)
+);
+
+const duration = activeCombat
+    ? (hasUpcomingTurnThisRound
+        ? { value: null, units: "turns", expiry: "targetEnd", expired: false }
+        : { value: 1, units: "rounds", expiry: "turnEnd", expired: false })
+    : { value: 6, units: "seconds", expired: false };
+
+const start = activeCombat
+    ? {
+        combat: activeCombat.id,
+        combatant: targetCombatant?.id ?? activeCombat.combatant?.id ?? null,
+        round: activeCombat.round,
+        turn: activeCombat.turn,
+        time: game.time.worldTime
+    }
+    : {
+        combat: null,
+        combatant: null,
+        round: null,
+        turn: null,
+        time: game.time.worldTime
+    };
+
 const effectName = "Wild Magic: Frightened";
 const existing = targetActor.effects.find((e) => e.name === effectName);
 
@@ -21,14 +51,9 @@ const effectData = {
     description: "<p>Frightened until the end of your next turn (GM determines the source of fear).</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     statuses: ["frightened"],
-    duration: inCombat
-        ? { value: 1, units: "rounds", expiry: "targetEnd" }
-        : { value: 6, units: "seconds" },
-    start: {
-        round: game.combat?.round ?? null,
-        turn: game.combat?.turn ?? null,
-        time: game.time.worldTime
-    },
+    disabled: false,
+    duration,
+    start,
     system: { changes: [] },
     flags: {
         core: {
@@ -44,6 +69,7 @@ const effectData = {
 
 if (existing) {
     await existing.update({
+        disabled: false,
         description: effectData.description,
         duration: effectData.duration,
         start: effectData.start,

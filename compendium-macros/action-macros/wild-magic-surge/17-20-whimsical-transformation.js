@@ -10,7 +10,8 @@ if (!targetActor) return;
 
 const casterName = foundry.utils.escapeHTML(targetActor.name);
 const applyAll = Boolean(bet?.args?.applyAll);
-const inCombat = Boolean(game.combat?.started);
+const activeCombat = game.combat?.started ? game.combat : null;
+const targetCombatant = activeCombat?.getCombatantsByActor?.(targetActor)?.[0] ?? null;
 
 const SIZE_ORDER = ["tiny", "sm", "med", "lg", "huge", "grg"];
 const currentSize = targetActor.system?.traits?.size ?? "med";
@@ -19,12 +20,24 @@ const enlargedSize = currentSizeIdx >= 0 && currentSizeIdx < SIZE_ORDER.length -
     ? SIZE_ORDER[currentSizeIdx + 1]
     : currentSize;
 
-const oneMinDuration = inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" };
-const startData = {
-    round: game.combat?.round ?? null,
-    turn: game.combat?.turn ?? null,
-    time: game.time.worldTime
-};
+const oneMinDuration = activeCombat
+    ? { value: 10, units: "rounds", expired: false }
+    : { value: 60, units: "seconds", expired: false };
+const startData = activeCombat
+    ? {
+        combat: activeCombat.id,
+        combatant: targetCombatant?.id ?? activeCombat.combatant?.id ?? null,
+        round: activeCombat.round,
+        turn: activeCombat.turn,
+        time: game.time.worldTime
+    }
+    : {
+        combat: null,
+        combatant: null,
+        round: null,
+        turn: null,
+        time: game.time.worldTime
+    };
 
 const quirks = {
     1: {
@@ -108,6 +121,7 @@ const effectData = selectedKeys.map((key) => {
         img: "icons/magic/symbols/runes-star-magenta.webp",
         description: `<p>${quirk.summary}</p>`,
         origin: bet?.table?.uuid ?? targetActor.uuid,
+        disabled: false,
         duration: quirk.duration,
         start: startData,
         system: { changes: quirk.changes },

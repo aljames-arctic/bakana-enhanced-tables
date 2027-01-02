@@ -1,7 +1,8 @@
 /**
  * Wild Magic Surge [85-88] — Necrotic Siphon
  * Deals 1d10 Necrotic damage to up to 3 visible targeted creatures within 30 feet
- * (via MidiQOL.applyTokenDamage when MidiQOL is active) and heals the caster for the total damage dealt.
+ * (via MidiQOL.applyTokenDamage when MidiQOL is active, or native Actor5e#applyDamage otherwise)
+ * and heals the caster for the total damage dealt.
  */
 
 const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
@@ -38,6 +39,8 @@ if (targets.length > 0) {
                 null,
                 new Set()
             );
+        } else if (targetToken.actor.applyDamage) {
+            await targetToken.actor.applyDamage([{ value: dmgRoll.total, type: "necrotic" }]);
         }
     }
 

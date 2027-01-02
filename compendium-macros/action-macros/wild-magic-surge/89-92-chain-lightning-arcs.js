@@ -1,7 +1,8 @@
 /**
  * Wild Magic Surge [89-92] — Chain Lightning Arcs
  * Deals 4d10 Lightning damage to up to 3 visible targeted creatures within 30 feet
- * (applying automatically via MidiQOL.applyTokenDamage when MidiQOL is active).
+ * (via MidiQOL.applyTokenDamage when MidiQOL is active, or native Actor5e#applyDamage otherwise)
+ * and plays Eskie Macro Pack's `eskie.effect.chainLightning` Sequencer animation when available.
  */
 
 const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
@@ -21,12 +22,21 @@ const targets = rawTargets
     .slice(0, 3);
 
 const isMidiActive = Boolean(game.modules.get("midi-qol")?.active);
+const eskieMod = game.modules.get("eskie-macros");
+const chainLightningFx = eskieMod?.active && game.modules.get("sequencer")?.active
+    ? (eskieMod.api?.animation?.effect?.chainLightning ?? window.eskie?.effect?.chainLightning ?? null)
+    : null;
 
 if (targets.length > 0) {
+    if (casterToken && chainLightningFx?.play) {
+        chainLightningFx.play(casterToken, targets);
+    }
+
     const lines = [];
     for (const targetToken of targets) {
         const dmgRoll = await new Roll("4d10").evaluate();
         lines.push(`${foundry.utils.escapeHTML(targetToken.name)}: <strong>${dmgRoll.total}</strong>`);
+
         if (isMidiActive && MidiQOL?.applyTokenDamage) {
             await MidiQOL.applyTokenDamage(
                 [{ damage: dmgRoll.total, type: "lightning" }],
@@ -35,6 +45,8 @@ if (targets.length > 0) {
                 null,
                 new Set()
             );
+        } else if (targetToken.actor.applyDamage) {
+            await targetToken.actor.applyDamage([{ value: dmgRoll.total, type: "lightning" }]);
         }
     }
 

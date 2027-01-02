@@ -29,7 +29,7 @@ for (const candidateToken of rawTargets) {
     seenActorIds.add(candidateToken.actor.id);
 }
 
-const inCombat = Boolean(game.combat?.started);
+const activeCombat = game.combat?.started ? game.combat : null;
 const effectName = "Wild Magic: Vanishing Mist";
 const changes = [
     {
@@ -53,6 +53,23 @@ const changes = [
 ];
 
 for (const rec of recipients) {
+    const recCombatant = activeCombat?.getCombatantsByActor?.(rec)?.[0] ?? null;
+    const start = activeCombat
+        ? {
+            combat: activeCombat.id,
+            combatant: recCombatant?.id ?? activeCombat.combatant?.id ?? null,
+            round: activeCombat.round,
+            turn: activeCombat.turn,
+            time: game.time.worldTime
+        }
+        : {
+            combat: null,
+            combatant: null,
+            round: null,
+            turn: null,
+            time: game.time.worldTime
+        };
+
     const existing = rec.effects.find((e) => e.name === effectName);
     const effectData = {
         name: effectName,
@@ -60,12 +77,11 @@ for (const rec of recipients) {
         description: "<p>Invisible for 1 minute. Ends immediately after you make an attack roll, deal damage, or cast a spell.</p>",
         origin: bet?.table?.uuid ?? targetActor.uuid,
         statuses: ["invisible"],
-        duration: inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" },
-        start: {
-            round: game.combat?.round ?? null,
-            turn: game.combat?.turn ?? null,
-            time: game.time.worldTime
-        },
+        disabled: false,
+        duration: activeCombat
+            ? { value: 10, units: "rounds", expired: false }
+            : { value: 60, units: "seconds", expired: false },
+        start,
         system: { changes },
         flags: {
             core: { statusId: "invisible" },
@@ -80,6 +96,7 @@ for (const rec of recipients) {
 
     if (existing) {
         await existing.update({
+            disabled: false,
             description: effectData.description,
             duration: effectData.duration,
             start: effectData.start,
