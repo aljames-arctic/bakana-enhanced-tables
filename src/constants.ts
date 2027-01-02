@@ -9,7 +9,7 @@ export const FLAGS = Object.freeze({
 
 export const COMPENDIUMS = Object.freeze({
     DEFAULT_WORLD_PACK_NAME: 'bakana-enhanced-tables-macros',
-    DEFAULT_WORLD_PACK_LABEL: 'Enhanced Table Macros',
+    DEFAULT_WORLD_PACK_LABEL: 'BET - Table Macros',
     WORLD_SCRIPTS_PACK: `${MODULE_ID}.world-scripts`,
     MISC_SCRIPTS_PACK: `${MODULE_ID}.misc-scripts`
 });

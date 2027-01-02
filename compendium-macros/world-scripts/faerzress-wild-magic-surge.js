@@ -2,7 +2,7 @@
  * [Faerzress] Wild Magic Surge (World Script)
  * Out of the Abyss Faerzress Surge — Foundry v13 / v14 (Midi-QOL or native dnd5e)
  *
- * Companion Misc Script:
+ * Companion Macro Bar Script:
  *   "[Faerzress] Wild Magic Surge - Threshold Adjuster"
  *
  * Behavior:

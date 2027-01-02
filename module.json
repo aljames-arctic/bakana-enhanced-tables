@@ -38,7 +38,7 @@
   "packs": [
     {
       "name": "world-scripts",
-      "label": "Bakana Enhanced Tables - World Scripts",
+      "label": "BET - World Scripts",
       "path": "packs/world-scripts",
       "type": "Macro",
       "ownership": {
@@ -49,7 +49,7 @@
     },
     {
       "name": "misc-scripts",
-      "label": "Bakana Enhanced Tables - Misc Scripts",
+      "label": "BET - Macro Bar",
       "path": "packs/misc-scripts",
       "type": "Macro",
       "ownership": {

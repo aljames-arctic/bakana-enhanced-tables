@@ -24,9 +24,9 @@ Built originally for an *Out of the Abyss* campaign where **Faerzress** triggers
   - Preserves Foundry's standard `token`, `actor`, and `speaker` root macro variables while nesting all Enhanced Tables data under `bet` (`bet.caster`, `bet.targets`, `bet.table`, `bet.result`, `bet.roll`, `bet.user`, `bet.args`, `bet.stack`, `bet.depth`) to avoid colliding with common local variable names inside macros.
   - Serializes Foundry Documents/Placeables as UUIDs across `socketlib` and rehydrates them into live objects on the GM client.
 - **Bundled Compendium Scripts**:
-  - **Bakana Enhanced Tables - World Scripts** (`bakana-enhanced-tables.world-scripts`):
+  - **BET - World Scripts** (`bakana-enhanced-tables.world-scripts`):
     - `[Faerzress] Wild Magic Surge (World Script)` — Watches spell casts (Midi-QOL `midi-qol.RollComplete` or native `dnd5e.postUseActivity`), checks `isRunningTableMacro()`, rolls `1d20` against the active scene's `world.faerzressThreshold` flag, and rolls the `Wild Magic Surge` table with the casting token passed as `caster`.
-  - **Bakana Enhanced Tables - Misc Scripts** (`bakana-enhanced-tables.misc-scripts`):
+  - **BET - Macro Bar** (`bakana-enhanced-tables.misc-scripts`):
     - `[Faerzress] Wild Magic Surge - Threshold Adjuster` — GM hotbar `DialogV2` tool to adjust the active scene's `world.faerzressThreshold` flag mid-fight (`Off (0)`, `RAW (1)`, or custom `0–20`).
     - `[Enhanced Tables] Roll Table With Selected Caster` — Utility dialog to roll any RollTable with the currently selected token explicitly passed as `caster`.
 
