@@ -1,5 +1,5 @@
 import { adapter } from '../adapter/index.js';
-import { COMPENDIUMS, MODULE_ID } from '../constants.js';
+import { COMPENDIUMS, MODULE_ID, MODULE_NAME } from '../constants.js';
 import { log, notify } from '../lib/logger.js';
 import { format } from '../lib/utils.js';
 import { getWorldCompendiumName, shouldOrganizeByTableFolder } from '../settings.js';
@@ -31,12 +31,42 @@ export function getWorldCompendium(): CompendiumCollection<'Macro'> | null {
 }
 
 /**
- * Ensures the world-level Macro compendium exists, creating it on a GM client if absent.
+ * Places the world-generated Macro compendium inside the module's Compendium tab folder
+ * ("Bakana's Enhanced Tables") when the pack is not already organized inside a folder.
+ */
+export async function ensureWorldCompendiumInModuleFolder(
+    pack: CompendiumCollection<'Macro'>
+): Promise<void> {
+    if (!game.user?.isGM || !pack || pack.folder) return;
+
+    const moduleFolder = adapter.findCompendiumDirectoryFolder(MODULE_NAME, [
+        COMPENDIUMS.WORLD_SCRIPTS_PACK,
+        COMPENDIUMS.MISC_SCRIPTS_PACK,
+        COMPENDIUMS.TABLES_PACK,
+        COMPENDIUMS.ACTION_MACROS_PACK
+    ]);
+
+    if (!moduleFolder) return;
+
+    try {
+        await adapter.setCompendiumDirectoryFolder(pack, moduleFolder);
+        log.debug(`Assigned world macro compendium "${pack.collection}" to folder "${moduleFolder.name}"`);
+    } catch (err) {
+        log.warn(`Could not assign "${pack.collection}" to folder "${moduleFolder.name}"`, err);
+    }
+}
+
+/**
+ * Ensures the world-level Macro compendium exists, creating it on a GM client if absent,
+ * and groups it inside the "Bakana's Enhanced Tables" Compendium directory folder.
  * Safe against concurrent calls via an in-flight promise guard.
  */
 export async function ensureWorldCompendium(): Promise<CompendiumCollection<'Macro'> | null> {
     const existing = getWorldCompendium();
-    if (existing) return existing;
+    if (existing) {
+        await ensureWorldCompendiumInModuleFolder(existing);
+        return existing;
+    }
 
     if (!game.user?.isGM) {
         log.debug('World macro compendium not found; skipping creation on non-GM client.');
@@ -64,6 +94,8 @@ export async function ensureWorldCompendium(): Promise<CompendiumCollection<'Mac
                     GAMEMASTER: 'OWNER'
                 }
             });
+
+            await ensureWorldCompendiumInModuleFolder(created);
 
             notify.info(
                 format(

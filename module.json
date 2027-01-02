@@ -81,6 +81,19 @@
       "flags": {}
     }
   ],
+  "packFolders": [
+    {
+      "name": "Bakana's Enhanced Tables",
+      "sorting": "a",
+      "color": "#4f46e5",
+      "packs": [
+        "world-scripts",
+        "misc-scripts",
+        "tables",
+        "action-macros"
+      ]
+    }
+  ],
   "socket": true,
   "url": "#{URL}#",
   "manifest": "#{MANIFEST}#",

@@ -29,7 +29,7 @@ export function createMockFlaggedDoc(initialFlags = {}) {
     };
 }
 
-export function createMockCompendium({ name, label, packageType = 'world', packageName = 'world', type = 'Macro', locked = false }) {
+export function createMockCompendium({ name, label, packageType = 'world', packageName = 'world', type = 'Macro', locked = false, folder = null }) {
     const collection = `${packageName}.${name}`;
     const docs = new Map();
     const folders = new Map();
@@ -38,6 +38,7 @@ export function createMockCompendium({ name, label, packageType = 'world', packa
         collection,
         title: label,
         locked,
+        folder,
         indexed: true,
         metadata: { id: collection, name, label, packageType, packageName, type },
         index: new Map(),
@@ -48,14 +49,17 @@ export function createMockCompendium({ name, label, packageType = 'world', packa
             [Symbol.iterator]() {
                 return folders.values();
             },
-            _add(folder) {
-                folders.set(folder.id, folder);
+            _add(folderEntry) {
+                folders.set(folderEntry.id, folderEntry);
             }
         },
         async configure(cfg = {}) {
             if (cfg.locked !== undefined) {
                 this.locked = Boolean(cfg.locked);
             }
+        },
+        async setFolder(targetFolder) {
+            this.folder = targetFolder ?? null;
         },
         getUuid(id) {
             return `Compendium.${collection}.${type}.${id}`;
@@ -336,6 +340,7 @@ export function resetMockEnvironment({ generation = 13, isGM = true, socketlibAc
 
     const tablesList = [];
     const macrosList = [];
+    const worldFoldersList = [];
     const modulesMap = new Map([
         ['bakana-enhanced-tables', { id: 'bakana-enhanced-tables', active: true, api: null }],
         ['socketlib', { id: 'socketlib', active: socketlibActive }]
@@ -357,6 +362,13 @@ export function resetMockEnvironment({ generation = 13, isGM = true, socketlibAc
         },
         packs: {
             get: (id) => _packsStore.get(id)
+        },
+        folders: {
+            contents: worldFoldersList,
+            get: (id) => worldFoldersList.find((f) => f.id === id) ?? null,
+            _add(folder) {
+                worldFoldersList.push(folder);
+            }
         },
         tables: {
             contents: tablesList,
@@ -484,11 +496,13 @@ export function resetMockEnvironment({ generation = 13, isGM = true, socketlibAc
 
     globalThis.Folder = {
         async create(data, options = {}) {
-            const id = `fld_${Math.random().toString(36).slice(2, 10)}`;
-            const folder = { id, _id: id, name: data.name, type: data.type };
+            const id = data._id ?? `fld_${Math.random().toString(36).slice(2, 10)}`;
+            const folder = { id, _id: id, name: data.name, type: data.type, folder: data.folder ?? null };
             if (options.pack) {
                 const pack = _packsStore.get(options.pack);
                 pack?.folders._add(folder);
+            } else {
+                globalThis.game.folders._add(folder);
             }
             return folder;
         }

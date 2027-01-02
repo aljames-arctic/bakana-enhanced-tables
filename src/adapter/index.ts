@@ -83,6 +83,17 @@ class Adapter {
         return this.foundry.createWorldCompendium(metadata);
     }
 
+    findCompendiumDirectoryFolder(folderName: string, referencePackIds: string[] = []): Folder | null {
+        return this.foundry.findCompendiumDirectoryFolder(folderName, referencePackIds);
+    }
+
+    async setCompendiumDirectoryFolder(
+        pack: CompendiumCollection<'Macro'>,
+        folder: Folder
+    ): Promise<void> {
+        return this.foundry.setCompendiumDirectoryFolder(pack, folder);
+    }
+
     async findOrCreateCompendiumFolder(
         pack: CompendiumCollection<'Macro'>,
         folderName: string

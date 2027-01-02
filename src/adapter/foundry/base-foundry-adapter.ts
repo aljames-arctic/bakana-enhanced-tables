@@ -155,6 +155,40 @@ export class BaseFoundryAdapter {
     }
 
     /**
+     * Finds an existing Compendium directory Folder by name (checking module pack folders first, then game.folders).
+     */
+    findCompendiumDirectoryFolder(folderName: string, referencePackIds: string[] = []): Folder | null {
+        const cleanName = folderName.trim();
+        if (!cleanName) return null;
+
+        for (const packId of referencePackIds) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const pack = (game.packs as any)?.get(packId) as CompendiumCollection<CompendiumCollection.DocumentName> | undefined;
+            if (pack?.folder?.name === cleanName) {
+                return pack.folder as unknown as Folder;
+            }
+        }
+
+        const worldFolders = game.folders?.contents ?? [];
+        const match = worldFolders.find(
+            (f: Folder) => f.type === 'Compendium' && f.name === cleanName
+        );
+        return match ?? null;
+    }
+
+    /**
+     * Assigns a CompendiumCollection into a Compendium directory Folder.
+     */
+    async setCompendiumDirectoryFolder(
+        pack: CompendiumCollection<'Macro'>,
+        folder: Folder
+    ): Promise<void> {
+        if (!pack?.setFolder || !folder) return;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await pack.setFolder(folder as any);
+    }
+
+    /**
      * Finds or creates a Folder inside a Macro compendium pack.
      */
     async findOrCreateCompendiumFolder(

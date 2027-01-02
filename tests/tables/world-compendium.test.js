@@ -29,6 +29,33 @@ describe('World-Generated Macro Compendium', () => {
         assert.equal(second, created);
     });
 
+    it('groups BET - Table Macros into the Bakana\'s Enhanced Tables compendium folder without overriding custom folders', async () => {
+        const betCompendiumFolder = {
+            id: 'fld-bet-packs',
+            name: "Bakana's Enhanced Tables",
+            type: 'Compendium'
+        };
+        game.folders._add(betCompendiumFolder);
+        createMockCompendium({
+            name: 'world-scripts',
+            label: 'BET - World Scripts',
+            packageType: 'module',
+            packageName: 'bakana-enhanced-tables',
+            type: 'Macro',
+            folder: betCompendiumFolder
+        });
+
+        const created = await ensureWorldCompendium();
+        assert.ok(created);
+        assert.equal(created.folder, betCompendiumFolder);
+
+        // If a GM manually moves the pack into a custom folder, subsequent calls preserve it
+        const customFolder = { id: 'fld-custom', name: 'My Custom Tables', type: 'Compendium' };
+        await created.setFolder(customFolder);
+        const reused = await ensureWorldCompendium();
+        assert.equal(reused.folder, customFolder);
+    });
+
     it('skips creating the world compendium on non-GM clients', async () => {
         resetMockEnvironment({ isGM: false });
         registerModuleSettings();
