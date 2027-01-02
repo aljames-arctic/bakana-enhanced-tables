@@ -8,6 +8,13 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const MANIFEST_PATH = path.join(ROOT_DIR, 'compendium-macros', 'manifest.json');
 const MODULE_ID = 'bakana-enhanced-tables';
+const VALID_ID_REGEX = /^[a-zA-Z0-9]{16}$/;
+
+function assertValidId(id, label) {
+    if (!VALID_ID_REGEX.test(String(id ?? ''))) {
+        throw new Error(`Invalid 16-char Foundry _id "${id}" for ${label}`);
+    }
+}
 
 async function cleanTransientLevelDbFiles(packDir) {
     const files = await fs.readdir(packDir);
@@ -18,14 +25,29 @@ async function cleanTransientLevelDbFiles(packDir) {
     }
 }
 
+function buildStats(now) {
+    return {
+        compendiumSource: null,
+        duplicateSource: null,
+        coreVersion: '13.351',
+        systemId: 'dnd5e',
+        systemVersion: '5.2.4',
+        createdTime: now,
+        modifiedTime: now,
+        lastModifiedBy: 'bakana0000000000'
+    };
+}
+
 /**
- * Builds a clean Foundry VTT LevelDB Macro compendium pack from source `.js` script files.
+ * Builds a clean Foundry VTT LevelDB Macro compendium pack from source `.js` script files,
+ * including any configured Compendium Folders (`!folders!<_id>`).
  *
  * @param {string} packDirName Directory name under `packs/`
  * @param {string} sourceSubDir Subdirectory under `compendium-macros/`
- * @param {Array<{ _id: string; name: string; file: string; img: string }>} entries Manifest entries
+ * @param {Array<{ _id: string; name: string; file: string; img: string; folder?: string | null }>} entries Manifest macro entries
+ * @param {Array<{ _id: string; name: string; color?: string | null; sorting?: string; folder?: string | null }>} [folders=[]] Manifest folder entries
  */
-async function buildMacroPack(packDirName, sourceSubDir, entries) {
+async function buildMacroPack(packDirName, sourceSubDir, entries, folders = []) {
     const packDir = path.join(ROOT_DIR, 'packs', packDirName);
     await fs.rm(packDir, { recursive: true, force: true });
     await fs.mkdir(packDir, { recursive: true });
@@ -34,12 +56,38 @@ async function buildMacroPack(packDirName, sourceSubDir, entries) {
     await db.open();
 
     const now = Date.now();
+    const baseDir = path.resolve(ROOT_DIR, 'compendium-macros', sourceSubDir);
+
     try {
+        for (let idx = 0; idx < folders.length; idx++) {
+            const folder = folders[idx];
+            assertValidId(folder._id, `folder "${folder.name}"`);
+            const folderDoc = {
+                _id: folder._id,
+                name: folder.name,
+                type: 'Macro',
+                description: '',
+                folder: folder.folder ?? null,
+                sorting: folder.sorting ?? 'a',
+                sort: idx * 100000,
+                color: folder.color ?? null,
+                flags: {},
+                _stats: buildStats(now)
+            };
+            await db.put(`!folders!${folder._id}`, JSON.stringify(folderDoc));
+        }
+
         for (let idx = 0; idx < entries.length; idx++) {
             const entry = entries[idx];
-            const safeFileName = path.basename(entry.file);
-            const scriptPath = path.join(ROOT_DIR, 'compendium-macros', sourceSubDir, safeFileName);
-            const command = await fs.readFile(scriptPath, 'utf8');
+            assertValidId(entry._id, `macro "${entry.name}"`);
+
+            // Resolve relative script path safely within baseDir (supports subfolders like wild-magic-surge/)
+            const resolvedPath = path.resolve(baseDir, entry.file);
+            if (!resolvedPath.startsWith(baseDir + path.sep)) {
+                throw new Error(`Script path "${entry.file}" escapes pack source directory`);
+            }
+
+            const command = await fs.readFile(resolvedPath, 'utf8');
 
             const macroDoc = {
                 _id: entry._id,
@@ -49,7 +97,7 @@ async function buildMacroPack(packDirName, sourceSubDir, entries) {
                 img: entry.img,
                 scope: 'global',
                 command,
-                folder: null,
+                folder: entry.folder ?? null,
                 sort: idx * 100000,
                 ownership: {
                     default: 0
@@ -57,19 +105,10 @@ async function buildMacroPack(packDirName, sourceSubDir, entries) {
                 flags: {
                     [MODULE_ID]: {
                         compendiumCategory: sourceSubDir,
-                        sourceFile: safeFileName
+                        sourceFile: entry.file
                     }
                 },
-                _stats: {
-                    compendiumSource: null,
-                    duplicateSource: null,
-                    coreVersion: '13.351',
-                    systemId: 'dnd5e',
-                    systemVersion: '4.0.0',
-                    createdTime: now,
-                    modifiedTime: now,
-                    lastModifiedBy: 'bakana0000000000'
-                }
+                _stats: buildStats(now)
             };
 
             await db.put(`!macros!${entry._id}`, JSON.stringify(macroDoc));
@@ -81,14 +120,14 @@ async function buildMacroPack(packDirName, sourceSubDir, entries) {
     }
 
     await cleanTransientLevelDbFiles(packDir);
-    console.log(`Built pack "packs/${packDirName}" with ${entries.length} macro(s).`);
+    console.log(`Built pack "packs/${packDirName}" with ${entries.length} macro(s) and ${folders.length} folder(s).`);
 }
 
 /**
  * Builds a clean Foundry VTT LevelDB RollTable compendium pack from source `.json` files.
  *
  * @param {string} packDirName Directory name under `packs/`
- * @param {Array<{ file: string }>} entries Manifest entries
+ * @param {Array<{ file: string }>} entries Manifest table entries
  */
 async function buildRollTablePack(packDirName, entries) {
     const packDir = path.join(ROOT_DIR, 'packs', packDirName);
@@ -98,27 +137,56 @@ async function buildRollTablePack(packDirName, entries) {
     const db = new ClassicLevel(packDir, { keyEncoding: 'utf8', valueEncoding: 'utf8' });
     await db.open();
 
+    const now = Date.now();
+    const baseDir = path.resolve(ROOT_DIR, 'compendium-tables');
+
     try {
-        for (const entry of entries) {
+        for (let idx = 0; idx < entries.length; idx++) {
+            const entry = entries[idx];
             const safeFileName = path.basename(entry.file);
-            const tablePath = path.join(ROOT_DIR, 'compendium-tables', safeFileName);
+            const tablePath = path.join(baseDir, safeFileName);
             const rawTable = JSON.parse(await fs.readFile(tablePath, 'utf8'));
+            assertValidId(rawTable._id, `table "${rawTable.name}"`);
 
             const results = Array.isArray(rawTable.results) ? rawTable.results : [];
             const resultIds = [];
 
             for (const result of results) {
-                if (!result?._id) continue;
+                assertValidId(result._id, `result in table "${rawTable.name}"`);
                 resultIds.push(result._id);
+                const normalizedResult = {
+                    _id: result._id,
+                    type: result.type ?? 'text',
+                    name: result.name ?? '',
+                    img: result.img ?? 'icons/svg/d20-grey.svg',
+                    description: result.description ?? '',
+                    documentUuid: result.documentUuid ?? null,
+                    weight: result.weight ?? 1,
+                    range: result.range,
+                    drawn: Boolean(result.drawn),
+                    flags: result.flags ?? {},
+                    _stats: buildStats(now)
+                };
                 await db.put(
                     `!tables.results!${rawTable._id}.${result._id}`,
-                    JSON.stringify(result)
+                    JSON.stringify(normalizedResult)
                 );
             }
 
             const tableDoc = {
-                ...rawTable,
-                results: resultIds
+                _id: rawTable._id,
+                name: rawTable.name,
+                img: rawTable.img ?? 'icons/svg/d20-grey.svg',
+                description: rawTable.description ?? '',
+                results: resultIds,
+                formula: rawTable.formula ?? '1d100',
+                replacement: rawTable.replacement ?? true,
+                displayRoll: rawTable.displayRoll ?? true,
+                folder: rawTable.folder ?? null,
+                sort: rawTable.sort ?? idx * 100000,
+                ownership: rawTable.ownership ?? { default: 2 },
+                flags: rawTable.flags ?? {},
+                _stats: buildStats(now)
             };
             await db.put(`!tables!${rawTable._id}`, JSON.stringify(tableDoc));
         }
@@ -138,7 +206,12 @@ async function main() {
 
     await buildMacroPack('world-scripts', 'world-scripts', manifest.worldScripts ?? []);
     await buildMacroPack('misc-scripts', 'misc-scripts', manifest.miscScripts ?? []);
-    await buildMacroPack('action-macros', 'action-macros', manifest.actionMacros ?? []);
+    await buildMacroPack(
+        'action-macros',
+        'action-macros',
+        manifest.actionMacros ?? [],
+        manifest.actionMacroFolders ?? []
+    );
     await buildRollTablePack('tables', manifest.tables ?? []);
 }
 

@@ -193,7 +193,87 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
         assert.ok(thresholdMacro.doc.command.includes('faerzressThreshold'));
         assert.ok(thresholdMacro.doc.command.includes('DialogV2.wait'));
 
-        assert.ok(Array.isArray(actionEntries));
-        assert.ok(Array.isArray(tableEntries));
+        const moduleManifest = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'module.json'), 'utf8'));
+        assert.ok(Array.isArray(moduleManifest.packFolders));
+        const betPackFolder = moduleManifest.packFolders.find((f) => f.name === "Bakana's Enhanced Tables");
+        assert.ok(betPackFolder);
+        assert.deepEqual(
+            [...betPackFolder.packs].sort(),
+            ['action-macros', 'misc-scripts', 'tables', 'world-scripts']
+        );
+
+        const actionFolder = actionEntries.find((e) => e.key === '!folders!BETFldWildMagic0');
+        assert.ok(actionFolder);
+        assert.equal(actionFolder.doc.name, 'Wild Magic Surge');
+        assert.equal(actionFolder.doc.type, 'Macro');
+        assert.equal(actionFolder.doc.folder, null);
+
+        const callbacksFolder = actionEntries.find((e) => e.key === '!folders!BETFldWmsCb00000');
+        assert.ok(callbacksFolder);
+        assert.equal(callbacksFolder.doc.name, 'Effect Callbacks');
+        assert.equal(callbacksFolder.doc.type, 'Macro');
+        assert.equal(callbacksFolder.doc.folder, 'BETFldWildMagic0');
+
+        const actionMacros = actionEntries.filter((e) => e.key.startsWith('!macros!'));
+        assert.equal(actionMacros.length, 34);
+        const primaryMacros = actionMacros.filter((e) => e.doc.folder === 'BETFldWildMagic0');
+        const callbackMacros = actionMacros.filter((e) => e.doc.folder === 'BETFldWmsCb00000');
+        assert.equal(primaryMacros.length, 25);
+        assert.equal(callbackMacros.length, 9);
+
+        const actionMacroMap = new Map(actionMacros.map((e) => [e.doc._id, e.doc]));
+        const tableMap = new Map(
+            tableEntries.filter((e) => e.key.startsWith('!tables!')).map((e) => [e.doc._id, e.doc])
+        );
+
+        const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+        const actionUuidPattern = /Compendium\.bakana-enhanced-tables\.action-macros\.Macro\.([A-Za-z0-9]+)/g;
+        const tableUuidPattern = /Compendium\.bakana-enhanced-tables\.tables\.RollTable\.([A-Za-z0-9]+)/g;
+
+        for (const macroEntry of actionMacros) {
+            // Verify every action & callback macro compiles with valid JS syntax under Foundry's AsyncFunction scope
+            assert.doesNotThrow(
+                () => new AsyncFunction('token', 'actor', 'speaker', 'bet', 'args', macroEntry.doc.command),
+                `Syntax error in macro ${macroEntry.doc.name}`
+            );
+            for (const match of macroEntry.doc.command.matchAll(actionUuidPattern)) {
+                assert.ok(
+                    actionMacroMap.has(match[1]),
+                    `Macro ${macroEntry.doc.name} references missing action macro ID ${match[1]}`
+                );
+            }
+            for (const match of macroEntry.doc.command.matchAll(tableUuidPattern)) {
+                assert.ok(
+                    tableMap.has(match[1]),
+                    `Macro ${macroEntry.doc.name} references missing RollTable ID ${match[1]}`
+                );
+            }
+        }
+
+        const wmsTable = tableEntries.find((e) => e.key === '!tables!BETTblWildMagic0');
+        assert.ok(wmsTable);
+        assert.equal(wmsTable.doc.name, 'Wild Magic Surge');
+        assert.equal(wmsTable.doc.formula, '1d100');
+        assert.equal(wmsTable.doc.results.length, 25);
+
+        const wmsResults = tableEntries
+            .filter((e) => e.key.startsWith('!tables.results!BETTblWildMagic0.'))
+            .sort((a, b) => a.doc.range[0] - b.doc.range[0]);
+        assert.equal(wmsResults.length, 25);
+
+        let expectedStart = 1;
+        for (const resEntry of wmsResults) {
+            const [low, high] = resEntry.doc.range;
+            assert.equal(low, expectedStart);
+            assert.equal(high, expectedStart + 3);
+            expectedStart = high + 1;
+
+            const linkedUuid = resEntry.doc.flags?.['bakana-enhanced-tables']?.macroUuid ?? '';
+            assert.ok(linkedUuid.startsWith('Compendium.bakana-enhanced-tables.action-macros.Macro.'));
+            const linkedId = linkedUuid.split('.').pop();
+            assert.ok(actionMacroMap.has(linkedId), `Missing linked action macro ${linkedId}`);
+            assert.equal(actionMacroMap.get(linkedId).folder, 'BETFldWildMagic0');
+        }
+        assert.equal(expectedStart, 101);
     });
 });

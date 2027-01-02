@@ -21,6 +21,264 @@
       "img": "icons/svg/dice-target.svg"
     }
   ],
-  "actionMacros": [],
-  "tables": []
+  "actionMacroFolders": [
+    {
+      "_id": "BETFldWildMagic0",
+      "name": "Wild Magic Surge",
+      "color": "#7c3aed",
+      "sorting": "a"
+    },
+    {
+      "_id": "BETFldWmsCb00000",
+      "name": "Effect Callbacks",
+      "folder": "BETFldWildMagic0",
+      "color": "#4338ca",
+      "sorting": "a"
+    }
+  ],
+  "actionMacros": [
+    {
+      "_id": "BETWms01Surges00",
+      "name": "[01-04] Recurring Surges",
+      "file": "wild-magic-surge/01-04-recurring-surges.js",
+      "img": "icons/svg/aura.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms02Summon00",
+      "name": "[05-08] Friendly Planar Visitor",
+      "file": "wild-magic-surge/05-08-planar-visitor.js",
+      "img": "icons/svg/mystery-man.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms03Regen000",
+      "name": "[09-12] Arcane Regeneration",
+      "file": "wild-magic-surge/09-12-arcane-regeneration.js",
+      "img": "icons/svg/aura.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms04Disadv00",
+      "name": "[13-16] Potent Spell Save",
+      "file": "wild-magic-surge/13-16-potent-spell-save.js",
+      "img": "icons/svg/target.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms05Quirk000",
+      "name": "[17-20] Whimsical Transformation",
+      "file": "wild-magic-surge/17-20-whimsical-transformation.js",
+      "img": "icons/magic/control/sleep-bubble-purple.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms06Quicken0",
+      "name": "[21-24] Quickened Casting",
+      "file": "wild-magic-surge/21-24-quickened-casting.js",
+      "img": "icons/svg/lightning.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms07Astral00",
+      "name": "[25-28] Astral Jaunt",
+      "file": "wild-magic-surge/25-28-astral-jaunt.js",
+      "img": "icons/magic/symbols/star-rising-purple.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms08MaxDmg00",
+      "name": "[29-32] Maximized Spell Damage",
+      "file": "wild-magic-surge/29-32-maximized-spell-damage.js",
+      "img": "icons/svg/fire.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms09Resist00",
+      "name": "[33-36] All-Damage Resistance",
+      "file": "wild-magic-surge/33-36-all-damage-resistance.js",
+      "img": "icons/svg/aura.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms10Plant000",
+      "name": "[37-40] Potted Plant",
+      "file": "wild-magic-surge/37-40-potted-plant.js",
+      "img": "icons/svg/hazard.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms11BlinkTp0",
+      "name": "[41-44] Bonus Action Teleport",
+      "file": "wild-magic-surge/41-44-bonus-action-teleport.js",
+      "img": "icons/magic/movement/trail-streak-zigzag-teal.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms12Invis000",
+      "name": "[45-48] Group Invisibility",
+      "file": "wild-magic-surge/45-48-group-invisibility.js",
+      "img": "icons/svg/cowled.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms13Shield00",
+      "name": "[49-52] Spectral Shield",
+      "file": "wild-magic-surge/49-52-spectral-shield.js",
+      "img": "icons/skills/melee/swords-parry-block-blue.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms14Action00",
+      "name": "[53-56] Extra Action",
+      "file": "wild-magic-surge/53-56-extra-action.js",
+      "img": "icons/svg/lightning.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms15RndSpell",
+      "name": "[57-60] Spontaneous Spell",
+      "file": "wild-magic-surge/57-60-spontaneous-spell.js",
+      "img": "icons/svg/dice-target.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms16Ignite00",
+      "name": "[61-64] Fiery Touch",
+      "file": "wild-magic-surge/61-64-fiery-touch.js",
+      "img": "icons/svg/fire.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms17Reincarn",
+      "name": "[65-68] Reincarnation Ward",
+      "file": "wild-magic-surge/65-68-reincarnation-ward.js",
+      "img": "icons/svg/aura.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms18Fear0000",
+      "name": "[69-72] Sudden Dread",
+      "file": "wild-magic-surge/69-72-sudden-dread.js",
+      "img": "icons/svg/hazard.svg",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms19Tele6000",
+      "name": "[73-76] Instant Teleport",
+      "file": "wild-magic-surge/73-76-instant-teleport.js",
+      "img": "icons/magic/movement/trail-streak-impact-blue.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms20Poison00",
+      "name": "[77-80] Random Poisoning",
+      "file": "wild-magic-surge/77-80-random-poisoning.js",
+      "img": "icons/magic/acid/dissolve-drip-droplet-smoke.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms21Radiance",
+      "name": "[81-84] Blinding Radiance",
+      "file": "wild-magic-surge/81-84-blinding-radiance.js",
+      "img": "icons/magic/symbols/star-rising-purple.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms22Drain000",
+      "name": "[85-88] Necrotic Siphon",
+      "file": "wild-magic-surge/85-88-necrotic-siphon.js",
+      "img": "icons/magic/death/skeleton-skull-glowing-purple.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms23Bolt0000",
+      "name": "[89-92] Chain Lightning Arcs",
+      "file": "wild-magic-surge/89-92-chain-lightning-arcs.js",
+      "img": "icons/magic/lightning/bolt-cloud-sky-blue.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms24Pierce00",
+      "name": "[93-96] Piercing Fragility",
+      "file": "wild-magic-surge/93-96-piercing-fragility.js",
+      "img": "icons/skills/melee/blade-tip-orange.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWms25Boon0000",
+      "name": "[97-100] Arcane Windfall",
+      "file": "wild-magic-surge/97-100-arcane-windfall.js",
+      "img": "icons/magic/symbols/star-rising-purple.webp",
+      "folder": "BETFldWildMagic0"
+    },
+    {
+      "_id": "BETWmsCb01Loop00",
+      "name": "Wild Magic: Surge Loop (Turn Start)",
+      "file": "wild-magic-surge/callbacks/01-04-surge-loop-turn-start.js",
+      "img": "icons/svg/aura.svg",
+      "folder": "BETFldWmsCb00000"
+    },
+    {
+      "_id": "BETWmsCb02Desm00",
+      "name": "Wild Magic: Planar Visitor Cleanup (DAE)",
+      "file": "wild-magic-surge/callbacks/05-08-planar-visitor-cleanup-dae.js",
+      "img": "icons/svg/mystery-man.svg",
+      "folder": "BETFldWmsCb00000"
+    },
+    {
+      "_id": "BETWmsCb04Potent",
+      "name": "Wild Magic: Potent Surge (OnUse)",
+      "file": "wild-magic-surge/callbacks/13-16-potent-surge-onuse.js",
+      "img": "icons/svg/target.svg",
+      "folder": "BETFldWmsCb00000"
+    },
+    {
+      "_id": "BETWmsCb07Astral",
+      "name": "Wild Magic: Astral Jaunt Return (DAE)",
+      "file": "wild-magic-surge/callbacks/25-28-astral-jaunt-return-dae.js",
+      "img": "icons/magic/symbols/star-rising-purple.webp",
+      "folder": "BETFldWmsCb00000"
+    },
+    {
+      "_id": "BETWmsCb08MaxDmg",
+      "name": "Wild Magic: Maximized Spell (OnUse)",
+      "file": "wild-magic-surge/callbacks/29-32-maximized-spell-onuse.js",
+      "img": "icons/svg/fire.svg",
+      "folder": "BETFldWmsCb00000"
+    },
+    {
+      "_id": "BETWmsCb10Plant0",
+      "name": "Wild Magic: Potted Plant Break (OnUse)",
+      "file": "wild-magic-surge/callbacks/37-40-potted-plant-break-onuse.js",
+      "img": "icons/svg/hazard.svg",
+      "folder": "BETFldWmsCb00000"
+    },
+    {
+      "_id": "BETWmsCb12Invis0",
+      "name": "Wild Magic: Vanishing Mist Break (OnUse)",
+      "file": "wild-magic-surge/callbacks/45-48-vanishing-mist-break-onuse.js",
+      "img": "icons/svg/cowled.svg",
+      "folder": "BETFldWmsCb00000"
+    },
+    {
+      "_id": "BETWmsCb13Shield",
+      "name": "Wild Magic: Spectral Shield (OnUse)",
+      "file": "wild-magic-surge/callbacks/49-52-spectral-shield-onuse.js",
+      "img": "icons/skills/melee/swords-parry-block-blue.webp",
+      "folder": "BETFldWmsCb00000"
+    },
+    {
+      "_id": "BETWmsCb21Light0",
+      "name": "Wild Magic: Blinding Radiance (DAE)",
+      "file": "wild-magic-surge/callbacks/81-84-blinding-radiance-dae.js",
+      "img": "icons/magic/symbols/star-rising-purple.webp",
+      "folder": "BETFldWmsCb00000"
+    }
+  ],
+  "tables": [
+    {
+      "file": "wild-magic-surge.json"
+    }
+  ]
 }

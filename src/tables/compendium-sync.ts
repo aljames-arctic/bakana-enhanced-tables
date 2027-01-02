@@ -1,16 +1,26 @@
 import { COMPENDIUMS, MODULE_ID } from '../constants.js';
 import { log } from '../lib/logger.js';
 
+interface CompendiumFolderManifestEntry {
+    _id: string;
+    name: string;
+    color?: string | null;
+    sorting?: string;
+    folder?: string | null;
+}
+
 interface CompendiumScriptManifestEntry {
     _id: string;
     name: string;
     file: string;
     img: string;
+    folder?: string | null;
 }
 
 interface CompendiumScriptManifest {
     worldScripts: CompendiumScriptManifestEntry[];
     miscScripts: CompendiumScriptManifestEntry[];
+    actionMacroFolders?: CompendiumFolderManifestEntry[];
     actionMacros?: CompendiumScriptManifestEntry[];
 }
 
@@ -27,7 +37,8 @@ async function loadManifest(modulePath: string): Promise<CompendiumScriptManifes
 async function syncPackEntries(
     packName: string,
     subDir: string,
-    entries: CompendiumScriptManifestEntry[]
+    entries: CompendiumScriptManifestEntry[],
+    folders: CompendiumFolderManifestEntry[] = []
 ): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const pack = (game.packs as any)?.get(packName) as CompendiumCollection<'Macro'> | undefined;
@@ -43,7 +54,27 @@ async function syncPackEntries(
     }
 
     try {
-        const existingIndex = await pack.getIndex({ fields: ['name', 'flags'] });
+        const existingFolders = pack.folders?.contents ?? Array.from(pack.folders ?? []);
+        for (const folderEntry of folders) {
+            const exists = existingFolders.some(
+                (f: Folder) => f.id === folderEntry._id || f.name === folderEntry.name
+            );
+            if (!exists) {
+                await Folder.create(
+                    {
+                        _id: folderEntry._id,
+                        name: folderEntry.name,
+                        type: 'Macro',
+                        color: folderEntry.color ?? null,
+                        sorting: (folderEntry.sorting as 'a' | 'm' | undefined) ?? 'a',
+                        folder: folderEntry.folder ?? null
+                    },
+                    { pack: pack.collection, keepId: true }
+                );
+            }
+        }
+
+        const existingIndex = await pack.getIndex({ fields: ['name', 'flags', 'folder'] });
 
         for (const entry of entries) {
             const fileUrl = `${modulePath}/compendium-macros/${subDir}/${entry.file}`;
@@ -72,6 +103,7 @@ async function syncPackEntries(
                         name: entry.name,
                         command: commandContent,
                         img: entry.img,
+                        folder: entry.folder ?? null,
                         flags
                     });
                     log.debug(`Updated compendium macro "${entry.name}" in "${packName}"`);
@@ -85,6 +117,7 @@ async function syncPackEntries(
                         scope: 'global',
                         command: commandContent,
                         img: entry.img,
+                        folder: entry.folder ?? null,
                         flags
                     },
                     { pack: pack.collection, keepId: true }
@@ -118,7 +151,12 @@ export async function syncMiscScriptsPack(): Promise<void> {
 export async function syncActionMacrosPack(): Promise<void> {
     const manifest = await loadManifest(`modules/${MODULE_ID}`);
     if (!manifest) return;
-    await syncPackEntries(COMPENDIUMS.ACTION_MACROS_PACK, 'action-macros', manifest.actionMacros ?? []);
+    await syncPackEntries(
+        COMPENDIUMS.ACTION_MACROS_PACK,
+        'action-macros',
+        manifest.actionMacros ?? [],
+        manifest.actionMacroFolders ?? []
+    );
 }
 
 export async function syncModulePacks(): Promise<void> {

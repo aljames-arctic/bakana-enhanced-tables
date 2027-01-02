@@ -1,0 +1,416 @@
+{
+  "_id": "BETTblWildMagic0",
+  "name": "Wild Magic Surge",
+  "img": "icons/svg/d20-grey.svg",
+  "description": "<p>2024-style d100 Wild Magic Surge table with concise mechanical summaries. Every entry is pre-linked to its corresponding action macro in <strong>BET - Action Macros</strong> (<code>Wild Magic Surge</code> folder).</p>",
+  "formula": "1d100",
+  "replacement": true,
+  "displayRoll": true,
+  "folder": null,
+  "ownership": {
+    "default": 2
+  },
+  "flags": {},
+  "results": [
+    {
+      "_id": "BETResWms0104000",
+      "type": "text",
+      "name": "Recurring Surges",
+      "description": "<p>For 1 minute, roll on this table at the start of each of your turns (ignoring results of 01-04).</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [1, 4],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms01Surges00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms0508000",
+      "type": "text",
+      "name": "Friendly Planar Visitor",
+      "description": "<p>A friendly GM-controlled creature appears in a random unoccupied space within 60 ft for 1 minute (1d4: 1 Duodrone, 2 Flumph, 3 Monodrone, 4 Unicorn).</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [5, 8],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms02Summon00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms0912000",
+      "type": "text",
+      "name": "Arcane Regeneration",
+      "description": "<p>For 1 minute, regain 5 Hit Points at the start of each of your turns.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [9, 12],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms03Regen000"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms1316000",
+      "type": "text",
+      "name": "Potent Spell Save",
+      "description": "<p>Targets suffer Disadvantage on saving throws against the next saving-throw spell you cast within 1 minute.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [13, 16],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms04Disadv00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms1720000",
+      "type": "text",
+      "name": "Whimsical Transformation",
+      "description": "<p>Roll 1d8 for a 1-minute quirk (unless noted): 1 ethereal music (5 ft), 2 grow one size category, 3 feather beard until sneezing, 4 must shout, 5 illusory butterflies (10 ft), 6 forehead eye granting Perception Advantage, 7 pink bubbles when speaking, 8 blue skin for 24h (or until Remove Curse).</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [17, 20],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms05Quirk000"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms2124000",
+      "type": "text",
+      "name": "Quickened Casting",
+      "description": "<p>For 1 minute, your spells with a casting time of 1 Action instead take 1 Bonus Action.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [21, 24],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms06Quicken0"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms2528000",
+      "type": "text",
+      "name": "Astral Jaunt",
+      "description": "<p>Banished to the Astral Plane until the end of your next turn, then return to your prior space (or nearest unoccupied space).</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [25, 28],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms07Astral00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms2932000",
+      "type": "text",
+      "name": "Maximized Spell Damage",
+      "description": "<p>Your next damaging spell cast within 1 minute uses the maximum possible value on every damage die.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [29, 32],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms08MaxDmg00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms3336000",
+      "type": "text",
+      "name": "All-Damage Resistance",
+      "description": "<p>Gain Resistance to all damage types for 1 minute.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [33, 36],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms09Resist00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms3740000",
+      "type": "text",
+      "name": "Potted Plant",
+      "description": "<p>Become a potted plant until the start of your next turn: Incapacitated and Vulnerable to all damage (reverts immediately if dropped to 0 HP).</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [37, 40],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms10Plant000"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms4144000",
+      "type": "text",
+      "name": "Bonus Action Teleport",
+      "description": "<p>For 1 minute, you may teleport up to 20 feet as a Bonus Action on each of your turns.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [41, 44],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms11BlinkTp0"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms4548000",
+      "type": "text",
+      "name": "Group Invisibility",
+      "description": "<p>You and up to 3 chosen creatures within 30 feet become Invisible for 1 minute (ends for a creature when it attacks, deals damage, or casts a spell).</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [45, 48],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms12Invis000"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms4952000",
+      "type": "text",
+      "name": "Spectral Shield",
+      "description": "<p>A hovering spectral shield grants +2 AC and immunity to Magic Missile for 1 minute.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [49, 52],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms13Shield00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms5356000",
+      "type": "text",
+      "name": "Extra Action",
+      "description": "<p>Gain one additional Action on this turn.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [53, 56],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms14Action00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms5760000",
+      "type": "text",
+      "name": "Spontaneous Spell",
+      "description": "<p>Cast a random spell (no Concentration required; 1d10: 1 Confusion, 2 Fireball, 3 Fog Cloud, 4 Fly on random creature in 60 ft, 5 Grease, 6 Levitate on self, 7 Magic Missile at 5th level, 8 Mirror Image, 9 Polymorph self into Goat on failed save, 10 See Invisibility).</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [57, 60],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms15RndSpell"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms6164000",
+      "type": "text",
+      "name": "Fiery Touch",
+      "description": "<p>For 1 minute, unattended nonmagical flammable objects you touch ignite for 1d4 Fire damage and burn.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [61, 64],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms16Ignite00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms6568000",
+      "type": "text",
+      "name": "Reincarnation Ward",
+      "description": "<p>If you die within the next hour, you immediately return to life as if by Reincarnate.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [65, 68],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms17Reincarn"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms6972000",
+      "type": "text",
+      "name": "Sudden Dread",
+      "description": "<p>You are Frightened until the end of your next turn (GM chooses the fear source).</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [69, 72],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms18Fear0000"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms7376000",
+      "type": "text",
+      "name": "Instant Teleport",
+      "description": "<p>Immediately teleport up to 60 feet to a visible unoccupied space.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [73, 76],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms19Tele6000"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms7780000",
+      "type": "text",
+      "name": "Random Poisoning",
+      "description": "<p>A random creature within 60 feet becomes Poisoned for 1d4 hours.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [77, 80],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms20Poison00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms8184000",
+      "type": "text",
+      "name": "Blinding Radiance",
+      "description": "<p>Emit 30-foot Bright Light for 1 minute; creatures ending their turn within 5 feet are Blinded until the end of their next turn.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [81, 84],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms21Radiance"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms8588000",
+      "type": "text",
+      "name": "Necrotic Siphon",
+      "description": "<p>Up to 3 visible creatures of your choice within 30 feet take 1d10 Necrotic damage; regain Hit Points equal to total damage dealt.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [85, 88],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms22Drain000"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms8992000",
+      "type": "text",
+      "name": "Chain Lightning Arcs",
+      "description": "<p>Up to 3 visible creatures of your choice within 30 feet take 4d10 Lightning damage.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [89, 92],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms23Bolt0000"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms9396000",
+      "type": "text",
+      "name": "Piercing Fragility",
+      "description": "<p>You and all creatures within 30 feet gain Vulnerability to Piercing damage for 1 minute.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [93, 96],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms24Pierce00"
+        }
+      }
+    },
+    {
+      "_id": "BETResWms9700000",
+      "type": "text",
+      "name": "Arcane Windfall",
+      "description": "<p>Roll 1d6: 1 regain 2d10 HP, 2 chosen ally in 300 ft regains 2d10 HP, 3 regain lowest expended spell slot, 4 chosen ally in 300 ft regains lowest expended spell slot, 5 regain all expended Sorcery Points, 6 suffer all 8 effects of row 17-20 simultaneously.</p>",
+      "img": "icons/svg/d20-grey.svg",
+      "range": [97, 100],
+      "weight": 4,
+      "drawn": false,
+      "documentUuid": null,
+      "flags": {
+        "bakana-enhanced-tables": {
+          "macroUuid": "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms25Boon0000"
+        }
+      }
+    }
+  ]
+}
