@@ -43,7 +43,7 @@ async function checkBlindingRadiance(combat) {
 
     const blindData = {
         name: blindName,
-        img: "icons/magic/symbols/star-rising-purple.webp",
+        img: "icons/magic/light/explosion-star-large-orange.webp",
         statuses: ["blinded"],
         duration: {
             turns: 1,

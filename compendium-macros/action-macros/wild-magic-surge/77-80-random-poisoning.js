@@ -1,57 +1,91 @@
 /**
  * Wild Magic Surge [77-80] — Random Poisoning
- * Rolls 1d4 hours and applies the Poisoned condition to a random creature within 60 feet.
+ * Picks a random living creature within 60 feet on the active canvas, rolls 1d4 hours,
+ * and applies the Poisoned condition ActiveEffect with optional JB2A visual polish.
  */
 
-const casterActor = actor ?? token?.actor ?? null;
-const casterName = foundry.utils.escapeHTML(casterActor?.name ?? bet?.caster?.name ?? "The caster");
+const casterActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
+const casterToken = token ?? bet?.caster?.object ?? casterActor?.getActiveTokens?.(true, false)?.[0] ?? null;
 
-const durationRoll = await new Roll("1d4").evaluate();
-const hours = durationRoll.total;
+if (!casterToken) {
+    ui.notifications.warn("Wild Magic [77-80]: No triggering token found on the canvas to measure 60 feet.");
+    return;
+}
 
-let chosenToken = null;
-if (canvas?.ready && canvas.tokens?.placeables?.length) {
-    const within60 = canvas.tokens.placeables.filter((candidate) => {
-        if (!candidate?.actor) return false;
-        if (token && candidate.id === token.id) return false;
-        if (!token?.center || !candidate.center || !canvas.grid?.measurePath) return true;
-        const dist = canvas.grid.measurePath([token.center, candidate.center])?.distance ?? Infinity;
-        return dist <= 60;
+const candidates = (canvas?.tokens?.placeables ?? []).filter((t) => {
+    if (!t.actor) return false;
+    if (t.id === casterToken.id) return false;
+    if (t.actor.system?.attributes?.hp?.value === 0) return false;
+    if (!canvas.grid?.measurePath) return true;
+
+    const distance = canvas.grid.measurePath([casterToken.center, t.center])?.distance ?? Infinity;
+    return distance <= 60;
+});
+
+if (candidates.length === 0) {
+    await ChatMessage.create({
+        speaker: speaker ?? ChatMessage.getSpeaker({ actor: casterActor, token: casterToken.document }),
+        content: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [77-80]:</strong> Toxic spores burst from ${foundry.utils.escapeHTML(casterActor?.name ?? casterToken.name)}, but no other creatures are within 60 feet.</p></div>`
     });
+    return;
+}
 
-    const pool = within60.length > 0 ? within60 : (token?.actor ? [token] : []);
-    if (pool.length > 0) {
-        chosenToken = pool[Math.floor(Math.random() * pool.length)] ?? null;
+const targetToken = candidates[Math.floor(Math.random() * candidates.length)];
+const targetActor = targetToken.actor;
+
+const hourRoll = await new Roll("1d4").evaluate();
+const hours = hourRoll.total;
+const seconds = hours * 3600;
+
+const effectName = "Wild Magic: Poisoned";
+const existing = targetActor.effects.find((e) => e.name === effectName);
+
+const effectData = {
+    name: effectName,
+    img: "icons/skills/toxins/poison-bottle-corked-fire-green.webp",
+    description: `<p>Poisoned for ${hours} ${hours === 1 ? "hour" : "hours"} (1d4) from a Wild Magic Surge.</p>`,
+    origin: bet?.table?.uuid ?? casterActor?.uuid,
+    statuses: ["poisoned"],
+    duration: {
+        seconds,
+        startTime: game.time.worldTime
+    },
+    changes: [],
+    flags: {
+        core: {
+            statusId: "poisoned"
+        },
+        dae: {
+            stackable: "noneName",
+            specialDuration: [],
+            transfer: false
+        },
+        "bakana-enhanced-tables": { wildMagicSurge: "77-80" }
     }
+};
+
+if (existing) {
+    await existing.update({
+        description: effectData.description,
+        duration: effectData.duration,
+        flags: effectData.flags
+    });
+} else {
+    await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);
 }
 
-if (chosenToken?.actor) {
-    await chosenToken.actor.createEmbeddedDocuments("ActiveEffect", [
-        {
-            name: `Wild Magic: Poisoned (${hours}h)`,
-            img: "icons/magic/acid/dissolve-drip-droplet-smoke.webp",
-            description: `<p>Poisoned for ${hours} hour(s) by a Wild Magic Surge.</p>`,
-            duration: {
-                seconds: hours * 3600,
-                startTime: game.time.worldTime
-            },
-            statuses: ["poisoned"],
-            flags: {
-                dae: {
-                    stackable: "noneName",
-                    transfer: false
-                },
-                "bakana-enhanced-tables": { wildMagicSurge: "77-80" }
-            }
-        }
-    ]);
+const fxFile = "jb2a.smoke.puff.centered.dark_green.0";
+if (game.modules.get("sequencer")?.active && Sequencer?.Database?.entryExists?.(fxFile)) {
+    new Sequence()
+        .effect()
+        .file(fxFile)
+        .attachTo(targetToken)
+        .scaleToObject(1.5)
+        .fadeOut(500)
+        .play();
 }
 
-const victimLabel = chosenToken
-    ? `<strong>${foundry.utils.escapeHTML(chosenToken.name)}</strong>`
-    : `a random creature within 60 feet of ${casterName}`;
-
-await durationRoll.toMessage({
-    speaker: speaker ?? ChatMessage.getSpeaker({ actor: casterActor, token: token?.document }),
-    flavor: `<strong>Wild Magic Surge [77-80]:</strong> ${victimLabel} becomes <strong>Poisoned</strong> for <strong>${hours} hour(s)</strong>.`
+await hourRoll.toMessage({
+    speaker: speaker ?? ChatMessage.getSpeaker({ actor: casterActor, token: casterToken.document }),
+    flavor: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [77-80]:</strong> A noxious cloud lashes out from ${foundry.utils.escapeHTML(casterActor?.name ?? casterToken.name)}! <strong>${foundry.utils.escapeHTML(targetToken.name)}</strong> is <strong>Poisoned</strong> for <strong>${hours} ${hours === 1 ? "hour" : "hours"}</strong>.</p></div>`
 });

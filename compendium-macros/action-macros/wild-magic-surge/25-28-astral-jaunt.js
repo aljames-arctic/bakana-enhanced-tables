@@ -5,63 +5,72 @@
  */
 
 const RETURN_MACRO_UUID = "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWmsCb07Astral";
-const casterActor = actor ?? token?.actor ?? null;
-const casterName = foundry.utils.escapeHTML(casterActor?.name ?? bet?.caster?.name ?? "The caster");
 
-const savedPos = token?.document
+const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
+const targetToken = token ?? bet?.caster?.object ?? targetActor?.getActiveTokens?.(true, false)?.[0] ?? null;
+if (!targetActor) return;
+
+const savedPos = targetToken?.document
     ? {
-        x: token.document.x,
-        y: token.document.y,
-        hidden: token.document.hidden
+        x: targetToken.document.x,
+        y: targetToken.document.y,
+        hidden: targetToken.document.hidden
     }
     : null;
 
-if (casterActor) {
-    await casterActor.createEmbeddedDocuments("ActiveEffect", [
-        {
-            name: "Wild Magic: Astral Jaunt",
-            img: "icons/magic/symbols/star-rising-purple.webp",
-            description: "<p>Transported to the Astral Plane until the end of your next turn, then return to your previous space (or nearest unoccupied space).</p>",
-            duration: {
-                rounds: 1,
-                turns: 1,
-                seconds: 6,
-                startRound: game.combat?.round,
-                startTurn: game.combat?.turn,
-                startTime: game.time.worldTime
-            },
-            changes: token?.document
-                ? [
-                    {
-                        key: "macro.execute",
-                        mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-                        value: RETURN_MACRO_UUID
-                    }
-                ]
-                : [],
-            flags: {
-                world: token?.document
-                    ? {
-                        tokenUuid: token.document.uuid,
-                        savedPos
-                    }
-                    : {},
-                dae: {
-                    stackable: "noneName",
-                    specialDuration: ["turnEnd"],
-                    transfer: false
-                },
-                "bakana-enhanced-tables": { wildMagicSurge: "25-28" }
+const effectName = "Wild Magic: Astral Jaunt";
+const existing = targetActor.effects.find((e) => e.name === effectName);
+
+const effectData = {
+    name: effectName,
+    img: "icons/magic/air/fog-gas-smoke-swirling-purple.webp",
+    description: "<p>Transported to the Astral Plane until the end of your next turn, then return to your previous space (or the nearest unoccupied space).</p>",
+    origin: bet?.table?.uuid ?? targetActor.uuid,
+    duration: {
+        turns: 1,
+        startRound: game.combat?.round ?? null,
+        startTurn: game.combat?.turn ?? null,
+        startTime: game.time.worldTime
+    },
+    changes: targetToken?.document
+        ? [
+            {
+                key: "macro.execute",
+                mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+                value: RETURN_MACRO_UUID,
+                priority: 20
             }
-        }
-    ]);
+        ]
+        : [],
+    flags: {
+        world: {
+            savedPos,
+            tokenUuid: targetToken?.document?.uuid ?? null
+        },
+        dae: {
+            stackable: "noneName",
+            specialDuration: ["turnEnd"],
+            transfer: false
+        },
+        "bakana-enhanced-tables": { wildMagicSurge: "25-28" }
+    }
+};
+
+if (existing) {
+    await existing.update({
+        description: effectData.description,
+        duration: effectData.duration,
+        changes: effectData.changes
+    });
+} else {
+    await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);
 }
 
-if (token?.document) {
-    await token.document.update({ hidden: true });
+if (targetToken?.document) {
+    await targetToken.document.update({ hidden: true });
 }
 
 await ChatMessage.create({
-    speaker: speaker ?? ChatMessage.getSpeaker({ actor: casterActor, token: token?.document }),
-    content: `<p><strong>Wild Magic Surge [25-28]:</strong> ${casterName} vanishes to the <strong>Astral Plane</strong> until the end of their next turn (token hidden; auto-restores when effect ends).</p>`
+    speaker: speaker ?? ChatMessage.getSpeaker({ actor: targetActor, token: targetToken?.document }),
+    content: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [25-28]:</strong> ${foundry.utils.escapeHTML(targetActor.name)} shifts to the <strong>Astral Plane</strong> until the end of their next turn (token hidden; auto-restores on expiration).</p></div>`
 });

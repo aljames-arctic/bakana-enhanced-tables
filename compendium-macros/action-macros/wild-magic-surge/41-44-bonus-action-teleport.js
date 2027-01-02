@@ -1,36 +1,43 @@
 /**
- * Wild Magic Surge [41-44] — Bonus Action Teleport
- * Applies a 1-minute (10-round) effect allowing a 20-foot teleport as a Bonus Action each turn.
+ * Wild Magic Surge [41-44] — Blink Step
+ * Applies a 1-minute (10-round) timer effect allowing a 20-foot Bonus Action teleport each turn.
  */
 
-const casterActor = actor ?? token?.actor ?? null;
-const casterName = foundry.utils.escapeHTML(casterActor?.name ?? bet?.caster?.name ?? "The caster");
+const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
+if (!targetActor) return;
 
-if (casterActor) {
-    await casterActor.createEmbeddedDocuments("ActiveEffect", [
-        {
-            name: "Wild Magic: Bonus Action Teleport",
-            img: "icons/magic/movement/trail-streak-zigzag-teal.webp",
-            description: "<p>For 1 minute, you can teleport up to 20 feet as a Bonus Action on each of your turns.</p>",
-            duration: {
-                rounds: 10,
-                seconds: 60,
-                startRound: game.combat?.round,
-                startTurn: game.combat?.turn,
-                startTime: game.time.worldTime
-            },
-            flags: {
-                dae: {
-                    stackable: "noneName",
-                    transfer: false
-                },
-                "bakana-enhanced-tables": { wildMagicSurge: "41-44" }
-            }
-        }
-    ]);
+const effectName = "Wild Magic: Blink Step";
+const existing = targetActor.effects.find((e) => e.name === effectName);
+
+const effectData = {
+    name: effectName,
+    img: "icons/magic/movement/chevrons-down-sky.webp",
+    description: "<p>For 1 minute, you can teleport up to 20 feet as a Bonus Action on each of your turns.</p>",
+    origin: bet?.table?.uuid ?? targetActor.uuid,
+    duration: {
+        rounds: 10,
+        seconds: 60,
+        startRound: game.combat?.round ?? null,
+        startTurn: game.combat?.turn ?? null,
+        startTime: game.time.worldTime
+    },
+    changes: [],
+    flags: {
+        dae: {
+            stackable: "noneName",
+            transfer: false
+        },
+        "bakana-enhanced-tables": { wildMagicSurge: "41-44" }
+    }
+};
+
+if (existing) {
+    await existing.update({ description: effectData.description, duration: effectData.duration });
+} else {
+    await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);
 }
 
 await ChatMessage.create({
-    speaker: speaker ?? ChatMessage.getSpeaker({ actor: casterActor, token: token?.document }),
-    content: `<p><strong>Wild Magic Surge [41-44]:</strong> For 1 minute, ${casterName} can teleport up to <strong>20 feet as a Bonus Action</strong> on each turn.</p>`
+    speaker: speaker ?? ChatMessage.getSpeaker({ actor: targetActor, token: token?.document }),
+    content: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [41-44]:</strong> For 1 minute, ${foundry.utils.escapeHTML(targetActor.name)} can teleport up to <strong>20 feet as a Bonus Action</strong> on each turn.</p></div>`
 });

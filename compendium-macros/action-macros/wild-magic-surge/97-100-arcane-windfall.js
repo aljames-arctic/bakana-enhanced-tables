@@ -6,43 +6,49 @@
  *   3: Caster regains lowest-level expended spell slot
  *   4: Chosen ally within 300 ft regains lowest-level expended spell slot
  *   5: Caster regains all expended Sorcery Points
- *   6: All 8 effects from [17-20] apply simultaneously
+ *   6: All 8 whimsical effects from [17-20] apply simultaneously
  */
 
-const casterActor = actor ?? token?.actor ?? null;
-const casterName = foundry.utils.escapeHTML(casterActor?.name ?? bet?.caster?.name ?? "The caster");
-const chatSpeaker = speaker ?? ChatMessage.getSpeaker({ actor: casterActor, token: token?.document });
+const QUIRK_MACRO_UUID = "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms05Quirk000";
+
+const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
+const casterToken = token ?? bet?.caster?.object ?? targetActor?.getActiveTokens?.(true, false)?.[0] ?? null;
+if (!targetActor) return;
+
+const casterName = foundry.utils.escapeHTML(targetActor.name);
+const chatSpeaker = speaker ?? ChatMessage.getSpeaker({ actor: targetActor, token: casterToken?.document });
 
 const findAllyTarget = () => {
-    const first = (bet?.targets ?? []).find((t) => t?.actor && (!token || t.id !== token.id)) ?? null;
+    const rawTargets = bet?.targets?.length ? bet.targets : Array.from(game.user?.targets ?? []);
+    const first = rawTargets.find((t) => t?.actor && (!casterToken || t.id !== casterToken.id)) ?? null;
     if (!first) return null;
-    if (token?.center && first.center && canvas?.grid?.measurePath) {
-        const dist = canvas.grid.measurePath([token.center, first.center])?.distance ?? 0;
+    if (casterToken?.center && first.center && canvas?.grid?.measurePath) {
+        const dist = canvas.grid.measurePath([casterToken.center, first.center])?.distance ?? 0;
         if (dist > 300) return null;
     }
     return first;
 };
 
-const healActor = async (targetActor, amount) => {
-    const hp = targetActor?.system?.attributes?.hp;
+const healActor = async (recipient, amount) => {
+    const hp = recipient?.system?.attributes?.hp;
     if (!hp) return 0;
     const current = hp.value ?? 0;
     const max = hp.max ?? current;
     const next = Math.min(max, current + amount);
     const gained = Math.max(0, next - current);
     if (gained > 0) {
-        await targetActor.update({ "system.attributes.hp.value": next });
+        await recipient.update({ "system.attributes.hp.value": next });
     }
     return gained;
 };
 
-const restoreLowestSpellSlot = async (targetActor) => {
-    const spells = targetActor?.system?.spells;
+const restoreLowestSpellSlot = async (recipient) => {
+    const spells = recipient?.system?.spells;
     if (!spells) return null;
     for (let lvl = 1; lvl <= 9; lvl++) {
         const slot = spells[`spell${lvl}`];
         if (slot && slot.max > 0 && slot.value < slot.max) {
-            await targetActor.update({ [`system.spells.spell${lvl}.value`]: slot.value + 1 });
+            await recipient.update({ [`system.spells.spell${lvl}.value`]: slot.value + 1 });
             return lvl;
         }
     }
@@ -54,10 +60,10 @@ const boonRoll = await new Roll("1d6").evaluate();
 switch (boonRoll.total) {
     case 1: {
         const healRoll = await new Roll("2d10").evaluate();
-        const gained = casterActor ? await healActor(casterActor, healRoll.total) : 0;
+        const gained = await healActor(targetActor, healRoll.total);
         await healRoll.toMessage({
             speaker: chatSpeaker,
-            flavor: `<strong>Wild Magic Surge [97-100 (1)]:</strong> ${casterName} regains <strong>${healRoll.total} HP</strong>${casterActor ? ` (restored ${gained} HP)` : ""}.`
+            flavor: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [97-100 (1)]:</strong> ${casterName} regains <strong>${healRoll.total} HP</strong> (restored ${gained} HP).</p></div>`
         });
         break;
     }
@@ -68,24 +74,24 @@ switch (boonRoll.total) {
             const gained = await healActor(ally.actor, healRoll.total);
             await healRoll.toMessage({
                 speaker: chatSpeaker,
-                flavor: `<strong>Wild Magic Surge [97-100 (2)]:</strong> Ally <strong>${foundry.utils.escapeHTML(ally.name)}</strong> regains <strong>${healRoll.total} HP</strong> (restored ${gained} HP).`
+                flavor: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [97-100 (2)]:</strong> Ally <strong>${foundry.utils.escapeHTML(ally.name)}</strong> regains <strong>${healRoll.total} HP</strong> (restored ${gained} HP).</p></div>`
             });
         } else {
             await healRoll.toMessage({
                 speaker: chatSpeaker,
-                flavor: `<strong>Wild Magic Surge [97-100 (2)]:</strong> One ally of ${casterName}'s choice within 300 feet regains <strong>${healRoll.total} HP</strong>.`
+                flavor: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [97-100 (2)]:</strong> One ally of ${casterName}'s choice within 300 feet regains <strong>${healRoll.total} HP</strong>.</p></div>`
             });
         }
         break;
     }
     case 3: {
-        const restoredLvl = casterActor ? await restoreLowestSpellSlot(casterActor) : null;
+        const restoredLvl = await restoreLowestSpellSlot(targetActor);
         const detail = restoredLvl
             ? `${casterName} regains an expended <strong>Level ${restoredLvl}</strong> spell slot.`
             : `${casterName} regains their lowest-level expended spell slot (none currently expended).`;
         await boonRoll.toMessage({
             speaker: chatSpeaker,
-            flavor: `<strong>Wild Magic Surge [97-100 (3)]:</strong> ${detail}`
+            flavor: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [97-100 (3)]:</strong> ${detail}</p></div>`
         });
         break;
     }
@@ -101,41 +107,43 @@ switch (boonRoll.total) {
         }
         await boonRoll.toMessage({
             speaker: chatSpeaker,
-            flavor: `<strong>Wild Magic Surge [97-100 (4)]:</strong> ${detail}`
+            flavor: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [97-100 (4)]:</strong> ${detail}</p></div>`
         });
         break;
     }
     case 5: {
         let restored = false;
-        if (casterActor?.items) {
-            const fontItem = casterActor.items.find((item) => {
-                const ident = String(item.identifier ?? "").toLowerCase();
-                const name = String(item.name ?? "").toLowerCase();
-                return ident === "font-of-magic" || name.includes("sorcery point") || name.includes("font of magic");
-            });
-            if (fontItem?.system?.uses && fontItem.system.uses.spent > 0) {
-                await fontItem.update({ "system.uses.spent": 0 });
+        const fontItem = targetActor.items?.find((item) => {
+            const ident = String(item.identifier ?? "").toLowerCase();
+            const name = String(item.name ?? "").toLowerCase();
+            return ident === "font-of-magic" || name.includes("sorcery point") || name.includes("font of magic");
+        });
+        if (fontItem?.system?.uses && fontItem.system.uses.spent > 0) {
+            await fontItem.update({ "system.uses.spent": 0 });
+            restored = true;
+        } else {
+            const primaryRes = targetActor.system?.resources?.primary;
+            if (primaryRes && Number.isFinite(primaryRes.max) && primaryRes.value < primaryRes.max) {
+                await targetActor.update({ "system.resources.primary.value": primaryRes.max });
                 restored = true;
             }
         }
         await boonRoll.toMessage({
             speaker: chatSpeaker,
-            flavor: `<strong>Wild Magic Surge [97-100 (5)]:</strong> ${casterName} regains all expended <strong>Sorcery Points</strong>${restored ? " (automatically restored)" : ""}.`
+            flavor: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [97-100 (5)]:</strong> ${casterName} regains all expended <strong>Sorcery Points</strong>${restored ? " (automatically restored)" : ""}.</p></div>`
         });
         break;
     }
     case 6: {
         await boonRoll.toMessage({
             speaker: chatSpeaker,
-            flavor: `<strong>Wild Magic Surge [97-100 (6)]:</strong> All eight whimsical effects from row <strong>17-20</strong> hit ${casterName} simultaneously!`
+            flavor: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [97-100 (6)]:</strong> All eight whimsical effects from row <strong>17-20</strong> hit ${casterName} simultaneously!</p></div>`
         });
-        const quirkMacro = await foundry.utils.fromUuid(
-            "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWms05Quirk000"
-        );
+        const quirkMacro = await foundry.utils.fromUuid(QUIRK_MACRO_UUID);
         if (quirkMacro?.execute) {
             await quirkMacro.execute({
-                token,
-                actor: casterActor,
+                token: casterToken,
+                actor: targetActor,
                 speaker: chatSpeaker,
                 bet: {
                     ...(bet ?? {}),

@@ -1,70 +1,90 @@
 /**
  * Wild Magic Surge [57-60] — Spontaneous Spell
- * Rolls 1d10 to determine a random spell cast without requiring Concentration.
- * For roll 4 (Fly), automatically picks a random creature within 60 feet on the canvas when available.
+ * Rolls 1d10 to cast a spontaneous spell without Concentration (and at 5th level for Magic Missile).
+ * Applies a timed reminder ActiveEffect, picks a random 60-ft creature for Fly (roll 4),
+ * and triggers MidiQOL.completeItemUse automatically if the spell exists on the actor or in World Items.
  */
 
-const casterActor = actor ?? token?.actor ?? null;
-const casterName = foundry.utils.escapeHTML(casterActor?.name ?? bet?.caster?.name ?? "The caster");
+const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
+const casterToken = token ?? bet?.caster?.object ?? targetActor?.getActiveTokens?.(true, false)?.[0] ?? null;
+if (!targetActor) return;
+
+const casterName = foundry.utils.escapeHTML(targetActor.name);
 
 const pickRandomTokenWithin60Feet = () => {
     if (!canvas?.ready || !canvas.tokens?.placeables?.length) return null;
     const candidates = canvas.tokens.placeables.filter((candidate) => {
         if (!candidate?.actor) return false;
-        if (!token?.center || !candidate.center || !canvas.grid?.measurePath) return true;
-        const dist = canvas.grid.measurePath([token.center, candidate.center])?.distance ?? Infinity;
+        if (!casterToken?.center || !candidate.center || !canvas.grid?.measurePath) return true;
+        const dist = canvas.grid.measurePath([casterToken.center, candidate.center])?.distance ?? Infinity;
         return dist <= 60;
     });
     if (candidates.length === 0) return null;
-    const index = Math.floor(Math.random() * candidates.length);
-    return candidates[index] ?? null;
+    return candidates[Math.floor(Math.random() * candidates.length)] ?? null;
 };
 
 const roll = await new Roll("1d10").evaluate();
+const spells = {
+    1: { name: "Confusion", detail: "centered on self; no Concentration required" },
+    2: { name: "Fireball", detail: "centered on self" },
+    3: { name: "Fog Cloud", detail: "centered on self; no Concentration required" },
+    4: { name: "Fly", detail: "no Concentration required" },
+    5: { name: "Grease", detail: "centered on self" },
+    6: { name: "Levitate", detail: "on self; no Concentration required" },
+    7: { name: "Magic Missile", detail: "cast as a 5th-level spell" },
+    8: { name: "Mirror Image", detail: "on self" },
+    9: { name: "Polymorph", detail: "on self; failed save transforms into a Goat; no Concentration required" },
+    10: { name: "See Invisibility", detail: "on self" }
+};
+const chosen = spells[roll.total] ?? { name: "Spontaneous Spell", detail: "no Concentration required" };
+const spellName = chosen.name;
 
-let description = "";
-switch (roll.total) {
-    case 1:
-        description = "<strong>Confusion</strong> (centered on self; no Concentration required).";
-        break;
-    case 2:
-        description = "<strong>Fireball</strong> (centered on self).";
-        break;
-    case 3:
-        description = "<strong>Fog Cloud</strong> (centered on self; no Concentration required).";
-        break;
-    case 4: {
-        const flyTarget = pickRandomTokenWithin60Feet();
-        const targetLabel = flyTarget
-            ? foundry.utils.escapeHTML(flyTarget.name)
-            : "a random creature within 60 feet";
-        description = `<strong>Fly</strong> cast on <strong>${targetLabel}</strong> (no Concentration required).`;
-        break;
+let extraDetail = chosen.detail;
+if (roll.total === 4) {
+    const flyTarget = pickRandomTokenWithin60Feet();
+    const targetLabel = flyTarget
+        ? foundry.utils.escapeHTML(flyTarget.name)
+        : "a random creature within 60 feet";
+    extraDetail = `on <strong>${targetLabel}</strong>; no Concentration required`;
+}
+
+await targetActor.createEmbeddedDocuments("ActiveEffect", [
+    {
+        name: `Wild Magic: Free ${spellName}`,
+        img: "icons/magic/symbols/runes-star-magenta.webp",
+        description: `<p>Spontaneously cast <strong>${spellName}</strong> (${extraDetail}).</p>`,
+        origin: bet?.table?.uuid ?? targetActor.uuid,
+        duration: {
+            rounds: 10,
+            seconds: 60,
+            startRound: game.combat?.round ?? null,
+            startTurn: game.combat?.turn ?? null,
+            startTime: game.time.worldTime
+        },
+        changes: [],
+        flags: {
+            dae: {
+                stackable: "multi",
+                transfer: false
+            },
+            "bakana-enhanced-tables": { wildMagicSurge: `57-60.${roll.total}` }
+        }
     }
-    case 5:
-        description = "<strong>Grease</strong> (centered on self).";
-        break;
-    case 6:
-        description = `<strong>Levitate</strong> cast on ${casterName} (no Concentration required).`;
-        break;
-    case 7:
-        description = "<strong>Magic Missile</strong> cast as a 5th-level spell.";
-        break;
-    case 8:
-        description = `<strong>Mirror Image</strong> cast on ${casterName}.`;
-        break;
-    case 9:
-        description = `<strong>Polymorph</strong> cast on ${casterName} (failed save transforms into a Goat; no Concentration required).`;
-        break;
-    case 10:
-        description = `<strong>See Invisibility</strong> cast on ${casterName}.`;
-        break;
-    default:
-        description = "A spontaneous spell erupts (no Concentration required).";
-        break;
+]);
+
+const spellItem =
+    targetActor.items?.find((i) => i.type === "spell" && i.name.toLowerCase() === spellName.toLowerCase()) ??
+    game.items?.find((i) => i.type === "spell" && i.name.toLowerCase() === spellName.toLowerCase()) ??
+    null;
+
+if (spellItem && game.modules.get("midi-qol")?.active && MidiQOL?.completeItemUse) {
+    const opts = roll.total === 7
+        ? { spellLevel: 5, checkConcentration: false }
+        : { checkConcentration: false };
+    await MidiQOL.completeItemUse(spellItem, {}, opts);
 }
 
 await roll.toMessage({
-    speaker: speaker ?? ChatMessage.getSpeaker({ actor: casterActor, token: token?.document }),
-    flavor: `<strong>Wild Magic Surge [57-60]:</strong> ${casterName} immediately casts ${description}`
+    speaker: speaker ?? ChatMessage.getSpeaker({ actor: targetActor, token: casterToken?.document }),
+    flavor: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [57-60] (1d10 = ${roll.total}):</strong> ${casterName} casts <strong>${spellName}</strong> (${extraDetail}).</p></div>`
 });
