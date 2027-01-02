@@ -177,6 +177,8 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
 
         const worldEntries = await readPackEntries(path.join(ROOT_DIR, 'packs', 'world-scripts'));
         const miscEntries = await readPackEntries(path.join(ROOT_DIR, 'packs', 'misc-scripts'));
+        const actionEntries = await readPackEntries(path.join(ROOT_DIR, 'packs', 'action-macros'));
+        const tableEntries = await readPackEntries(path.join(ROOT_DIR, 'packs', 'tables'));
 
         assert.equal(worldEntries.length, 1);
         assert.equal(worldEntries[0].key, '!macros!BETWldFaerzSurge');
@@ -190,5 +192,8 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
         assert.equal(thresholdMacro.doc.name, '[Faerzress] Wild Magic Surge - Threshold Adjuster');
         assert.ok(thresholdMacro.doc.command.includes('faerzressThreshold'));
         assert.ok(thresholdMacro.doc.command.includes('DialogV2.wait'));
+
+        assert.ok(Array.isArray(actionEntries));
+        assert.ok(Array.isArray(tableEntries));
     });
 });

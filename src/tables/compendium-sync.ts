@@ -11,6 +11,7 @@ interface CompendiumScriptManifestEntry {
 interface CompendiumScriptManifest {
     worldScripts: CompendiumScriptManifestEntry[];
     miscScripts: CompendiumScriptManifestEntry[];
+    actionMacros?: CompendiumScriptManifestEntry[];
 }
 
 async function loadManifest(modulePath: string): Promise<CompendiumScriptManifest | null> {
@@ -114,13 +115,21 @@ export async function syncMiscScriptsPack(): Promise<void> {
     await syncPackEntries(COMPENDIUMS.MISC_SCRIPTS_PACK, 'misc-scripts', manifest.miscScripts);
 }
 
+export async function syncActionMacrosPack(): Promise<void> {
+    const manifest = await loadManifest(`modules/${MODULE_ID}`);
+    if (!manifest) return;
+    await syncPackEntries(COMPENDIUMS.ACTION_MACROS_PACK, 'action-macros', manifest.actionMacros ?? []);
+}
+
 export async function syncModulePacks(): Promise<void> {
     await syncWorldScriptsPack();
     await syncMiscScriptsPack();
+    await syncActionMacrosPack();
 }
 
 export const compendiumSync = {
     syncModulePacks,
     syncWorldScriptsPack,
-    syncMiscScriptsPack
+    syncMiscScriptsPack,
+    syncActionMacrosPack
 };

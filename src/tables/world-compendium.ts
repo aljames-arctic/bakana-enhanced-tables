@@ -197,29 +197,36 @@ export async function createMacroForResult(
 }
 
 /**
- * Lists existing macros available for linking (world-generated compendium macros first, then world macros).
+ * Lists existing macros available for linking (world-generated compendium macros first,
+ * then module BET - Action Macros compendium, then world macros).
  */
 export async function listAvailableMacros(): Promise<MacroOptionItem[]> {
     const options: MacroOptionItem[] = [];
     const seenUuids = new Set<string>();
 
-    const worldPack = getWorldCompendium();
-    if (worldPack) {
-        const index = await worldPack.getIndex({ fields: ['name', 'folder'] });
+    const appendPackMacros = async (pack: CompendiumCollection<'Macro'> | null | undefined): Promise<void> => {
+        if (!pack) return;
+        const index = await pack.getIndex({ fields: ['name', 'folder'] });
         const entries = Array.from(index.values()).sort((a, b) =>
             String(a.name ?? '').localeCompare(String(b.name ?? ''))
         );
         for (const entry of entries) {
-            const uuid = entry.uuid ?? worldPack.getUuid(entry._id);
+            const uuid = entry.uuid ?? pack.getUuid(entry._id);
             if (!uuid || seenUuids.has(uuid)) continue;
             seenUuids.add(uuid);
             options.push({
                 uuid,
                 name: String(entry.name ?? entry._id),
-                source: worldPack.title
+                source: pack.title
             });
         }
-    }
+    };
+
+    await appendPackMacros(getWorldCompendium());
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const actionMacrosPack = (game.packs as any)?.get(COMPENDIUMS.ACTION_MACROS_PACK) as CompendiumCollection<'Macro'> | undefined;
+    await appendPackMacros(actionMacrosPack);
 
     const worldMacros = game.macros?.contents ?? [];
     const sortedWorldMacros = [...worldMacros].sort((a, b) =>

@@ -29,6 +29,8 @@ Built originally for an *Out of the Abyss* campaign where **Faerzress** triggers
   - **BET - Macro Bar** (`bakana-enhanced-tables.misc-scripts`):
     - `[Faerzress] Wild Magic Surge - Threshold Adjuster` — GM hotbar `DialogV2` tool to adjust the active scene's `world.faerzressThreshold` flag mid-fight (`Off (0)`, `RAW (1)`, or custom `0–20`).
     - `[Enhanced Tables] Roll Table With Selected Caster` — Utility dialog to roll any RollTable with the currently selected token explicitly passed as `caster`.
+  - **BET - Tables** (`bakana-enhanced-tables.tables`) — Pre-configured Rollable Tables ready to import and use with Bakana's Enhanced Tables.
+  - **BET - Action Macros** (`bakana-enhanced-tables.action-macros`) — Reusable entry action macros available directly in the RollTable macro picker alongside **BET - Table Macros**.
 
 ## Requirements
 

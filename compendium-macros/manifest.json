@@ -20,5 +20,7 @@
       "file": "enhanced-tables-roll-with-caster.js",
       "img": "icons/svg/dice-target.svg"
     }
-  ]
+  ],
+  "actionMacros": [],
+  "tables": []
 }

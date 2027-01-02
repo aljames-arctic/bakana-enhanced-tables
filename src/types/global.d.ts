@@ -129,6 +129,7 @@ export interface EnhancedTablesPublicApi {
         syncModulePacks: () => Promise<void>;
         syncWorldScriptsPack: () => Promise<void>;
         syncMiscScriptsPack: () => Promise<void>;
+        syncActionMacrosPack: () => Promise<void>;
     };
 }
 

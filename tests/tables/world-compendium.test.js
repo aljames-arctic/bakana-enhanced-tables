@@ -1,6 +1,6 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { resetMockEnvironment, createMockFlaggedDoc } from '../setup.js';
+import { resetMockEnvironment, createMockCompendium, createMockFlaggedDoc } from '../setup.js';
 import { adapter } from '../../src/adapter/index.js';
 import { registerModuleSettings } from '../../src/settings.js';
 import {
@@ -61,11 +61,25 @@ describe('World-Generated Macro Compendium', () => {
         assert.equal(pack.folders.contents[0].name, 'Wild Magic Surge');
         assert.equal(getResultMacroUuid(result), createdMacro.uuid);
 
-        // Also add a world macro and verify listAvailableMacros prioritizes compendium macros
+        // Also add a BET - Action Macros entry and a world macro, verifying priority order
+        const actionPack = createMockCompendium({
+            name: 'action-macros',
+            label: 'BET - Action Macros',
+            packageType: 'module',
+            packageName: 'bakana-enhanced-tables',
+            type: 'Macro'
+        });
+        const actionMacro = await Macro.create(
+            { name: 'Action Macro Example', type: 'script', command: '' },
+            { pack: actionPack.collection }
+        );
         await Macro.create({ name: 'World Utility Macro', type: 'script', command: '' });
+
         const options = await listAvailableMacros();
-        assert.equal(options.length, 2);
+        assert.equal(options.length, 3);
         assert.equal(options[0].uuid, createdMacro.uuid);
-        assert.equal(options[1].name, 'World Utility Macro');
+        assert.equal(options[1].uuid, actionMacro.uuid);
+        assert.equal(options[1].source, 'BET - Action Macros');
+        assert.equal(options[2].name, 'World Utility Macro');
     });
 });
