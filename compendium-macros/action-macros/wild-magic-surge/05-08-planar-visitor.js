@@ -1,8 +1,8 @@
 /**
- * Wild Magic Surge [05-08] — Friendly Planar Visitor
+ * Wild Magic Surge [05-08] — Friendly Planar Visitor (Foundry v14 ActiveEffect V2)
  * Rolls 1d4 for a friendly GM-controlled creature within 60 feet for 1 minute.
- * Searches for an unoccupied grid space on the active scene, spawns the matching world
- * Actor if present, and attaches a 1-minute DAE macro.execute effect for automatic cleanup.
+ * Prefers an existing World Actor (or imports from BET - Actors on first summon), spawns its token
+ * in an unoccupied grid space, and attaches a 1-minute DAE macro.execute effect for auto-cleanup.
  */
 
 const CLEANUP_MACRO_UUID = "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWmsCb02Desm00";
@@ -25,8 +25,6 @@ const visitors = {
 const visitor = visitors[roll.total] ?? visitors[1];
 const creatureName = visitor.name;
 
-// Prefer an existing World Actor (e.g. dragged from BET - Actors or customized by the GM),
-// falling back to importing the bundled stat block from BET - Actors on first summon.
 let sourceActor = game.actors?.getName(creatureName) ?? null;
 if (!sourceActor) {
     const actorsPack = game.packs?.get(ACTORS_PACK_ID);
@@ -77,29 +75,31 @@ if (sourceActor) {
     spawnedTokenDoc = created?.[0] ?? null;
 }
 
+const inCombat = Boolean(game.combat?.started);
+const changes = spawnedTokenDoc
+    ? [
+        {
+            key: "macro.execute",
+            type: "custom",
+            value: CLEANUP_MACRO_UUID,
+            priority: 20
+        }
+    ]
+    : [];
+
 await targetActor.createEmbeddedDocuments("ActiveEffect", [
     {
         name: `Wild Magic: Friendly ${creatureName}`,
         img: "icons/creatures/abilities/wings-birdlike-blue.webp",
         description: `<p>A friendly <strong>${creatureName}</strong> (GM-controlled) appears in a random unoccupied space within 60 feet and vanishes after 1 minute.</p>`,
         origin: bet?.table?.uuid ?? targetActor.uuid,
-        duration: {
-            rounds: 10,
-            seconds: 60,
-            startRound: game.combat?.round ?? null,
-            startTurn: game.combat?.turn ?? null,
-            startTime: game.time.worldTime
+        duration: inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" },
+        start: {
+            round: game.combat?.round ?? null,
+            turn: game.combat?.turn ?? null,
+            time: game.time.worldTime
         },
-        changes: spawnedTokenDoc
-            ? [
-                {
-                    key: "macro.execute",
-                    mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-                    value: CLEANUP_MACRO_UUID,
-                    priority: 20
-                }
-            ]
-            : [],
+        system: { changes },
         flags: {
             world: { summonedTokenUuid: spawnedTokenDoc?.uuid ?? null },
             dae: {
@@ -113,7 +113,7 @@ await targetActor.createEmbeddedDocuments("ActiveEffect", [
 
 const spawnNote = spawnedTokenDoc
     ? " (Spawned on canvas; auto-dismisses after 1 minute.)"
-    : " (No matching world Actor found to spawn; 1-minute timer effect applied.)";
+    : " (No matching Actor found to spawn; 1-minute timer effect applied.)";
 
 await roll.toMessage({
     speaker: speaker ?? ChatMessage.getSpeaker({ actor: targetActor, token: casterToken?.document }),

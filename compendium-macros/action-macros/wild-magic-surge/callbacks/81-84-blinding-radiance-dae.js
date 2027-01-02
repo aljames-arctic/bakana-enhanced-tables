@@ -46,24 +46,31 @@ async function checkBlindingRadiance(combat) {
         img: "icons/magic/light/explosion-star-large-orange.webp",
         statuses: ["blinded"],
         duration: {
-            turns: 1,
-            startRound: combat.round,
-            startTurn: combat.turn,
-            startTime: game.time.worldTime
+            value: 1,
+            units: "rounds",
+            expiry: "targetEnd"
         },
-        changes: [],
+        start: {
+            round: combat.round,
+            turn: combat.turn,
+            time: game.time.worldTime
+        },
+        system: { changes: [] },
         flags: {
             core: { statusId: "blinded" },
             dae: {
                 stackable: "noneName",
-                specialDuration: ["turnEnd"],
                 transfer: false
             }
         }
     };
 
     if (existingBlind) {
-        await existingBlind.update({ duration: blindData.duration, flags: blindData.flags });
+        await existingBlind.update({
+            duration: blindData.duration,
+            start: blindData.start,
+            flags: blindData.flags
+        });
     } else {
         await blindActor.createEmbeddedDocuments("ActiveEffect", [blindData]);
     }

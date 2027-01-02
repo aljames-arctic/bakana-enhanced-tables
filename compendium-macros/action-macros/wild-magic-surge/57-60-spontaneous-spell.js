@@ -1,8 +1,9 @@
 /**
- * Wild Magic Surge [57-60] — Spontaneous Spell
+ * Wild Magic Surge [57-60] — Spontaneous Spell (Foundry v14 ActiveEffect V2)
  * Rolls 1d10 to cast a spontaneous spell without Concentration (and at 5th level for Magic Missile).
  * Applies a timed reminder ActiveEffect, picks a random 60-ft creature for Fly (roll 4),
- * and triggers MidiQOL.completeItemUse automatically if the spell exists on the actor or in World Items.
+ * links the bundled Goat actor on roll 9, and triggers MidiQOL.completeItemUse automatically
+ * if MidiQOL is active and the spell exists on the actor or in World Items.
  */
 
 const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
@@ -48,20 +49,21 @@ if (roll.total === 4) {
     extraDetail = `on <strong>${targetLabel}</strong>; no Concentration required`;
 }
 
+const inCombat = Boolean(game.combat?.started);
+
 await targetActor.createEmbeddedDocuments("ActiveEffect", [
     {
         name: `Wild Magic: Free ${spellName}`,
         img: "icons/magic/symbols/runes-star-magenta.webp",
         description: `<p>Spontaneously cast <strong>${spellName}</strong> (${extraDetail}).</p>`,
         origin: bet?.table?.uuid ?? targetActor.uuid,
-        duration: {
-            rounds: 10,
-            seconds: 60,
-            startRound: game.combat?.round ?? null,
-            startTurn: game.combat?.turn ?? null,
-            startTime: game.time.worldTime
+        duration: inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" },
+        start: {
+            round: game.combat?.round ?? null,
+            turn: game.combat?.turn ?? null,
+            time: game.time.worldTime
         },
-        changes: [],
+        system: { changes: [] },
         flags: {
             dae: {
                 stackable: "multi",

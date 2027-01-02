@@ -1,7 +1,7 @@
 /**
- * Wild Magic Surge [37-40] — Potted Plant
- * Applies "Wild Magic: Potted Plant" until the start of the caster's next turn
- * (Incapacitated + Vulnerability to all damage), wired to MidiQOL OnUse (isDamaged)
+ * Wild Magic Surge [37-40] — Potted Plant (Foundry v14 ActiveEffect V2)
+ * Applies "Wild Magic: Potted Plant" until the start of the caster's next turn (targetStart)
+ * with Incapacitated + Vulnerability to all damage, wired to MidiQOL OnUse (isDamaged)
  * so dropping to 0 HP breaks the pot and reverts immediately.
  */
 
@@ -31,18 +31,29 @@ const vulnChanges = useDaeAllKey
     ? [
         {
             key: "system.traits.dv.all",
-            mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+            type: "custom",
             priority: 20,
             value: "1"
         }
     ]
     : ALL_DAMAGE_TYPES.map((dmgType) => ({
         key: "system.traits.dv.value",
-        mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+        type: "add",
         priority: 20,
         value: dmgType
     }));
 
+const changes = [
+    ...vulnChanges,
+    {
+        key: "flags.midi-qol.onUseMacroName",
+        type: "custom",
+        value: `${BREAK_MACRO_UUID},isDamaged`,
+        priority: 20
+    }
+];
+
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Potted Plant";
 const existing = targetActor.effects.find((e) => e.name === effectName);
 
@@ -52,26 +63,19 @@ const effectData = {
     description: "<p>Transformed into a potted plant until the start of your next turn: Incapacitated and Vulnerable to all damage. Dropping to 0 HP breaks the pot and reverts your form.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     statuses: ["incapacitated"],
-    duration: {
-        turns: 1,
-        startRound: game.combat?.round ?? null,
-        startTurn: game.combat?.turn ?? null,
-        startTime: game.time.worldTime
+    duration: inCombat
+        ? { value: 1, units: "rounds", expiry: "targetStart" }
+        : { value: 6, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
     },
-    changes: [
-        ...vulnChanges,
-        {
-            key: "flags.midi-qol.onUseMacroName",
-            mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-            value: `${BREAK_MACRO_UUID},isDamaged`,
-            priority: 20
-        }
-    ],
+    system: { changes },
     flags: {
         core: { statusId: "incapacitated" },
         dae: {
             stackable: "noneName",
-            specialDuration: ["turnStart"],
             transfer: false
         },
         "bakana-enhanced-tables": { wildMagicSurge: "37-40" }
@@ -82,7 +86,8 @@ if (existing) {
     await existing.update({
         description: effectData.description,
         duration: effectData.duration,
-        changes: effectData.changes
+        start: effectData.start,
+        "system.changes": changes
     });
 } else {
     await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);

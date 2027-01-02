@@ -6,8 +6,8 @@
 
 const firstArg = args?.[0];
 const lastArg = args?.[args.length - 1];
-const item = firstArg?.item ?? firstArg?.workflow?.item ?? null;
-if (firstArg?.macroPass === "preItemRoll" && item?.type !== "spell") return;
+const activeItem = firstArg?.item ?? firstArg?.workflow?.item ?? null;
+if (firstArg?.macroPass === "preItemRoll" && activeItem?.type !== "spell") return;
 
 const targetActor = actor ?? (lastArg?.actorUuid ? await foundry.utils.fromUuid(lastArg.actorUuid) : null);
 const eff = targetActor?.effects?.find((e) => e.name === "Wild Magic: Vanishing Mist");

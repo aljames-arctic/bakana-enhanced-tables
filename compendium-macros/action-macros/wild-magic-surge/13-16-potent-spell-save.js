@@ -1,5 +1,5 @@
 /**
- * Wild Magic Surge [13-16] — Potent Surge
+ * Wild Magic Surge [13-16] — Potent Surge (Foundry v14 ActiveEffect V2)
  * Applies a 1-minute (10-round) ActiveEffect wired to MidiQOL OnUse (preCheckSaves)
  * forcing Disadvantage on target saves against the caster's next saving-throw spell.
  */
@@ -12,36 +12,37 @@ if (!targetActor) {
     return;
 }
 
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Potent Surge";
 const existing = targetActor.effects.find((e) => e.name === effectName);
+
+const changes = [
+    {
+        key: "flags.midi-qol.onUseMacroName",
+        type: "custom",
+        value: `${COMPENDIUM_MACRO_UUID},preCheckSaves`,
+        priority: 20
+    }
+];
 
 const effectData = {
     name: effectName,
     img: "icons/magic/unholy/strike-beam-blood-red-purple.webp",
     description: "<p>Targets have Disadvantage on saving throws against the next saving-throw spell you cast within 1 minute.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: {
-        rounds: 10,
-        seconds: 60,
-        startRound: game.combat?.round ?? null,
-        startTurn: game.combat?.turn ?? null,
-        startTime: game.time.worldTime
+    duration: inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
     },
-    changes: [
-        {
-            key: "flags.midi-qol.onUseMacroName",
-            mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-            value: `${COMPENDIUM_MACRO_UUID},preCheckSaves`,
-            priority: 20
-        }
-    ],
+    system: { changes },
     flags: {
         world: {
             wildMagicDisadvSave: true
         },
         dae: {
             stackable: "noneName",
-            specialDuration: [],
             transfer: false
         },
         "bakana-enhanced-tables": { wildMagicSurge: "13-16" }
@@ -52,7 +53,8 @@ if (existing) {
     await existing.update({
         description: effectData.description,
         duration: effectData.duration,
-        changes: effectData.changes
+        start: effectData.start,
+        "system.changes": changes
     });
 } else {
     await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);

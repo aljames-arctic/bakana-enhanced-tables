@@ -304,8 +304,31 @@ describe('RollTableSheet & TableResultConfig UI Integration', () => {
             }
         };
 
-        for (const macroEntry of actionMacros) {
+        for (const macroEntry of primaryMacros) {
             verifyMacroReferences(macroEntry, ['token', 'actor', 'speaker', 'bet', 'args']);
+            // Enforce Foundry v14 ActiveEffects V2 (no legacy CONST.ACTIVE_EFFECT_MODES)
+            assert.equal(
+                macroEntry.doc.command.includes('ACTIVE_EFFECT_MODES'),
+                false,
+                `Macro ${macroEntry.doc.name} still uses legacy v13 CONST.ACTIVE_EFFECT_MODES`
+            );
+        }
+        for (const macroEntry of callbackMacros) {
+            // Verify every callback compiles cleanly under both MidiQOL's executeMacroWithScope and DAE's daeMacro scopes
+            verifyMacroReferences(macroEntry, [
+                'workflow',
+                'rolledActivity',
+                'macroActivity',
+                'item',
+                'rolledItem',
+                'macroItem',
+                'args',
+                'options',
+                'actor',
+                'token',
+                'midiData'
+            ]);
+            verifyMacroReferences(macroEntry, ['speaker', 'actor', 'token', 'character', 'item', 'args', 'scope']);
         }
         for (const macroEntry of [...worldEntries, ...miscMacros]) {
             verifyMacroReferences(macroEntry, ['speaker', 'actor', 'token', 'character', 'scope']);

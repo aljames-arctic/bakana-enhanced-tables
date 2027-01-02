@@ -1,5 +1,5 @@
 /**
- * Wild Magic Surge [45-48] — Group Invisibility (Vanishing Mist)
+ * Wild Magic Surge [45-48] — Group Invisibility / Vanishing Mist (Foundry v14 ActiveEffect V2)
  * Applies "Wild Magic: Vanishing Mist" (Invisible, 1 minute) to the caster and up to 3
  * targeted creatures within 30 feet, wired to DAE specialDuration + MidiQOL OnUse so attacking,
  * dealing damage, or casting a spell automatically ends invisibility for that creature.
@@ -29,7 +29,28 @@ for (const candidateToken of rawTargets) {
     seenActorIds.add(candidateToken.actor.id);
 }
 
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Vanishing Mist";
+const changes = [
+    {
+        key: "flags.midi-qol.onUseMacroName",
+        type: "custom",
+        value: `${BREAK_MACRO_UUID},preAttackRoll`,
+        priority: 20
+    },
+    {
+        key: "flags.midi-qol.onUseMacroName",
+        type: "custom",
+        value: `${BREAK_MACRO_UUID},postDamageRoll`,
+        priority: 20
+    },
+    {
+        key: "flags.midi-qol.onUseMacroName",
+        type: "custom",
+        value: `${BREAK_MACRO_UUID},preItemRoll`,
+        priority: 20
+    }
+];
 
 for (const rec of recipients) {
     const existing = rec.effects.find((e) => e.name === effectName);
@@ -39,33 +60,13 @@ for (const rec of recipients) {
         description: "<p>Invisible for 1 minute. Ends immediately after you make an attack roll, deal damage, or cast a spell.</p>",
         origin: bet?.table?.uuid ?? targetActor.uuid,
         statuses: ["invisible"],
-        duration: {
-            rounds: 10,
-            seconds: 60,
-            startRound: game.combat?.round ?? null,
-            startTurn: game.combat?.turn ?? null,
-            startTime: game.time.worldTime
+        duration: inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" },
+        start: {
+            round: game.combat?.round ?? null,
+            turn: game.combat?.turn ?? null,
+            time: game.time.worldTime
         },
-        changes: [
-            {
-                key: "flags.midi-qol.onUseMacroName",
-                mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-                value: `${BREAK_MACRO_UUID},preAttackRoll`,
-                priority: 20
-            },
-            {
-                key: "flags.midi-qol.onUseMacroName",
-                mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-                value: `${BREAK_MACRO_UUID},postDamageRoll`,
-                priority: 20
-            },
-            {
-                key: "flags.midi-qol.onUseMacroName",
-                mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-                value: `${BREAK_MACRO_UUID},preItemRoll`,
-                priority: 20
-            }
-        ],
+        system: { changes },
         flags: {
             core: { statusId: "invisible" },
             dae: {
@@ -81,7 +82,8 @@ for (const rec of recipients) {
         await existing.update({
             description: effectData.description,
             duration: effectData.duration,
-            changes: effectData.changes
+            start: effectData.start,
+            "system.changes": changes
         });
     } else {
         await rec.createEmbeddedDocuments("ActiveEffect", [effectData]);

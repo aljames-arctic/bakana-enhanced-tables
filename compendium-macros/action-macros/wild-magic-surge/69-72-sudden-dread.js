@@ -1,7 +1,7 @@
 /**
- * Wild Magic Surge [69-72] — Sudden Dread (Frightened)
- * Applies the Frightened condition until the end of the caster's next turn
- * with combat-aware turn/round tracking and optional JB2A visual polish.
+ * Wild Magic Surge [69-72] — Sudden Dread / Frightened (Foundry v14 ActiveEffect V2)
+ * Applies the Frightened condition until the end of the caster's next turn (targetEnd)
+ * with optional JB2A visual polish.
  */
 
 const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
@@ -11,25 +11,9 @@ if (!targetActor) {
     return;
 }
 
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Frightened";
 const existing = targetActor.effects.find((e) => e.name === effectName);
-
-const inCombat = Boolean(game.combat?.started);
-const isTargetsTurn = inCombat && game.combat.combatant?.actor?.id === targetActor.id;
-
-const duration = inCombat
-    ? {
-        rounds: 1,
-        turns: isTargetsTurn ? 1 : 0,
-        startRound: game.combat.round,
-        startTurn: game.combat.turn,
-        startTime: game.time.worldTime
-    }
-    : {
-        rounds: 1,
-        seconds: 6,
-        startTime: game.time.worldTime
-    };
 
 const effectData = {
     name: effectName,
@@ -37,15 +21,21 @@ const effectData = {
     description: "<p>Frightened until the end of your next turn (GM determines the source of fear).</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
     statuses: ["frightened"],
-    duration,
-    changes: [],
+    duration: inCombat
+        ? { value: 1, units: "rounds", expiry: "targetEnd" }
+        : { value: 6, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
+    },
+    system: { changes: [] },
     flags: {
         core: {
             statusId: "frightened"
         },
         dae: {
             stackable: "noneName",
-            specialDuration: ["turnEnd"],
             transfer: false
         },
         "bakana-enhanced-tables": { wildMagicSurge: "69-72" }
@@ -56,6 +46,7 @@ if (existing) {
     await existing.update({
         description: effectData.description,
         duration: effectData.duration,
+        start: effectData.start,
         flags: effectData.flags
     });
 } else {

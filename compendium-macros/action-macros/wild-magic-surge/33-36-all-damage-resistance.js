@@ -1,7 +1,6 @@
 /**
- * Wild Magic Surge [33-36] — Resistance to All Damage
- * Applies a 1-minute (10-round) ActiveEffect granting Resistance to all damage
- * (using `system.traits.dr.all` when DAE/MidiQOL is active, or all 13 damage types in core dnd5e).
+ * Wild Magic Surge [33-36] — Resistance to All Damage (Foundry v14 ActiveEffect V2)
+ * Applies a 1-minute (10-round) ActiveEffect granting Resistance to all damage.
  */
 
 const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
@@ -32,18 +31,19 @@ const changes = useDaeAllKey
     ? [
         {
             key: "system.traits.dr.all",
-            mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+            type: "custom",
             priority: 20,
             value: "1"
         }
     ]
     : ALL_DAMAGE_TYPES.map((dmgType) => ({
         key: "system.traits.dr.value",
-        mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+        type: "add",
         priority: 20,
         value: dmgType
     }));
 
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Resistance to All";
 const existing = targetActor.effects.find((e) => e.name === effectName);
 
@@ -52,18 +52,16 @@ const effectData = {
     img: "icons/magic/defensive/shield-barrier-glowing-blue.webp",
     description: "<p>You have Resistance to all damage for 1 minute.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: {
-        rounds: 10,
-        seconds: 60,
-        startRound: game.combat?.round ?? null,
-        startTurn: game.combat?.turn ?? null,
-        startTime: game.time.worldTime
+    duration: inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
     },
-    changes,
+    system: { changes },
     flags: {
         dae: {
             stackable: "noneName",
-            specialDuration: [],
             transfer: false
         },
         "bakana-enhanced-tables": { wildMagicSurge: "33-36" }
@@ -74,7 +72,8 @@ if (existing) {
     await existing.update({
         description: effectData.description,
         duration: effectData.duration,
-        changes: effectData.changes
+        start: effectData.start,
+        "system.changes": changes
     });
 } else {
     await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);

@@ -1,8 +1,11 @@
 /**
  * Wild Magic: Surge Loop (Turn Start)
- * Triggered automatically by MidiQOL OverTime (turn=start).
+ * Triggered automatically by DAE v14 native macroRepeat ("startEveryTurn") or MidiQOL OverTime (turn=start).
  * Rolls on the Wild Magic Surge table, ignoring results 1-4.
  */
+
+// When driven by DAE macro.execute + macroRepeat, ignore initial "on" and final "off" hooks.
+if (args?.[0] === "on" || args?.[0] === "off") return;
 
 const SURGE_TABLE_NAME = "Wild Magic Surge";
 const BUNDLED_SURGE_TABLE_UUID = "Compendium.bakana-enhanced-tables.tables.RollTable.BETTblWildMagic0";

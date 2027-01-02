@@ -31,7 +31,7 @@ if (!game.user.isGM) {
 }
 
 const WMS_VERIFICATION_HINTS = {
-    "1-4": "Adds 'Wild Magic: Surge Loop' (MidiQOL OverTime turn=start). Advance to caster's turn in combat to verify automatic reroll ignoring 1-4.",
+    "1-4": "Adds 'Wild Magic: Surge Loop' (DAE v14 native macroRepeat: startEveryTurn, or MidiQOL OverTime if DAE is inactive). Advance to caster's turn in combat to verify automatic reroll ignoring 1-4.",
     "5-8": "Rolls 1d4 and spawns a friendly Modron Duodrone, Flumph, Modron Monodrone, or Unicorn nearby with a 1-min DAE cleanup effect. Use 'Run Again' to test all 4.",
     "9-12": "Adds 'Wild Magic: Regeneration' (MidiQOL OverTime healing 5 HP at turn start) + optional JB2A green heal FX.",
     "13-16": "Adds 'Wild Magic: Potent Surge' (preCheckSaves). Cast a saving-throw spell while this dialog is open to confirm target Disadvantage & auto-consumption.",
@@ -497,6 +497,15 @@ const pfSummary = document.createElement("p");
 pfSummary.textContent =
     `Table: ${selectedTable.name} | Entries: ${preflight.totalEntries} | Linked Macros: ${preflight.linkedCount} | Callbacks: ${preflight.verifiedCallbacks} | Bundled Actors: ${preflight.verifiedActors} | Images Verified: ${preflight.checkedImagesCount}`;
 preflightContent.appendChild(pfSummary);
+
+const modStatus = [
+    ["dae", "DAE"],
+    ["midi-qol", "MidiQOL"],
+    ["sequencer", "Sequencer"]
+].map(([id, label]) => `${label}: ${game.modules.get(id)?.active ? "Active" : "Inactive"}`).join(" | ");
+const pfMods = document.createElement("p");
+pfMods.textContent = `Automation Modules — ${modStatus}`;
+preflightContent.appendChild(pfMods);
 
 if (preflight.issues.length === 0) {
     const okP = document.createElement("p");

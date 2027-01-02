@@ -1,5 +1,5 @@
 /**
- * Wild Magic Surge [77-80] — Random Poisoning
+ * Wild Magic Surge [77-80] — Random Poisoning (Foundry v14 ActiveEffect V2)
  * Picks a random living creature within 60 feet on the active canvas, rolls 1d4 hours,
  * and applies the Poisoned condition ActiveEffect with optional JB2A visual polish.
  */
@@ -46,18 +46,19 @@ const effectData = {
     description: `<p>Poisoned for ${hours} ${hours === 1 ? "hour" : "hours"} (1d4) from a Wild Magic Surge.</p>`,
     origin: bet?.table?.uuid ?? casterActor?.uuid,
     statuses: ["poisoned"],
-    duration: {
-        seconds,
-        startTime: game.time.worldTime
+    duration: { value: seconds, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
     },
-    changes: [],
+    system: { changes: [] },
     flags: {
         core: {
             statusId: "poisoned"
         },
         dae: {
             stackable: "noneName",
-            specialDuration: [],
             transfer: false
         },
         "bakana-enhanced-tables": { wildMagicSurge: "77-80" }
@@ -68,6 +69,7 @@ if (existing) {
     await existing.update({
         description: effectData.description,
         duration: effectData.duration,
+        start: effectData.start,
         flags: effectData.flags
     });
 } else {

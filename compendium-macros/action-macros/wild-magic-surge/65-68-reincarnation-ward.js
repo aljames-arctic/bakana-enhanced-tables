@@ -1,5 +1,5 @@
 /**
- * Wild Magic Surge [65-68] — Reincarnation Ward
+ * Wild Magic Surge [65-68] — Reincarnation Ward (Foundry v14 ActiveEffect V2)
  * Applies a 1-hour ActiveEffect reviving the caster as if by Reincarnate if they die.
  */
 
@@ -14,13 +14,13 @@ const effectData = {
     img: "icons/magic/life/heart-glowing-red.webp",
     description: "<p>If you die within 1 hour, you immediately return to life as if by the <em>Reincarnate</em> spell.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: {
-        seconds: 3600,
-        startRound: game.combat?.round ?? null,
-        startTurn: game.combat?.turn ?? null,
-        startTime: game.time.worldTime
+    duration: { value: 3600, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
     },
-    changes: [],
+    system: { changes: [] },
     flags: {
         dae: {
             stackable: "noneName",
@@ -31,7 +31,11 @@ const effectData = {
 };
 
 if (existing) {
-    await existing.update({ description: effectData.description, duration: effectData.duration });
+    await existing.update({
+        description: effectData.description,
+        duration: effectData.duration,
+        start: effectData.start
+    });
 } else {
     await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);
 }

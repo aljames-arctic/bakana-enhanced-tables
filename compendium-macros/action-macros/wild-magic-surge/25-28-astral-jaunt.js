@@ -1,7 +1,7 @@
 /**
- * Wild Magic Surge [25-28] — Astral Jaunt
- * Hides the caster token and applies a DAE ActiveEffect (specialDuration: turnEnd)
- * that automatically restores the token's saved position and visibility on expiration.
+ * Wild Magic Surge [25-28] — Astral Jaunt (Foundry v14 ActiveEffect V2)
+ * Hides the caster token and applies an ActiveEffect expiring at targetEnd
+ * wired to DAE macro.execute that restores the token's saved position and visibility on expiration.
  */
 
 const RETURN_MACRO_UUID = "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWmsCb07Astral";
@@ -18,30 +18,35 @@ const savedPos = targetToken?.document
     }
     : null;
 
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Astral Jaunt";
 const existing = targetActor.effects.find((e) => e.name === effectName);
+
+const changes = targetToken?.document
+    ? [
+        {
+            key: "macro.execute",
+            type: "custom",
+            value: RETURN_MACRO_UUID,
+            priority: 20
+        }
+    ]
+    : [];
 
 const effectData = {
     name: effectName,
     img: "icons/magic/control/debuff-energy-hold-pink.webp",
     description: "<p>Transported to the Astral Plane until the end of your next turn, then return to your previous space (or the nearest unoccupied space).</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: {
-        turns: 1,
-        startRound: game.combat?.round ?? null,
-        startTurn: game.combat?.turn ?? null,
-        startTime: game.time.worldTime
+    duration: inCombat
+        ? { value: 1, units: "rounds", expiry: "targetEnd" }
+        : { value: 6, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
     },
-    changes: targetToken?.document
-        ? [
-            {
-                key: "macro.execute",
-                mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-                value: RETURN_MACRO_UUID,
-                priority: 20
-            }
-        ]
-        : [],
+    system: { changes },
     flags: {
         world: {
             savedPos,
@@ -49,7 +54,6 @@ const effectData = {
         },
         dae: {
             stackable: "noneName",
-            specialDuration: ["turnEnd"],
             transfer: false
         },
         "bakana-enhanced-tables": { wildMagicSurge: "25-28" }
@@ -60,7 +64,8 @@ if (existing) {
     await existing.update({
         description: effectData.description,
         duration: effectData.duration,
-        changes: effectData.changes
+        start: effectData.start,
+        "system.changes": changes
     });
 } else {
     await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);

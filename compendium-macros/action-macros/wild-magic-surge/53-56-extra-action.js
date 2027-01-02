@@ -1,11 +1,12 @@
 /**
- * Wild Magic Surge [53-56] — Surge Haste (Extra Action)
+ * Wild Magic Surge [53-56] — Surge Haste / Extra Action (Foundry v14 ActiveEffect V2)
  * Applies a turn-end reminder ActiveEffect and announces one additional Action on this turn.
  */
 
 const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
 if (!targetActor) return;
 
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Surge Haste";
 const existing = targetActor.effects.find((e) => e.name === effectName);
 
@@ -14,17 +15,18 @@ const effectData = {
     img: "icons/magic/control/buff-flight-wings-runes-purple.webp",
     description: "<p>You may take one additional Action on this turn.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: {
-        turns: 1,
-        startRound: game.combat?.round ?? null,
-        startTurn: game.combat?.turn ?? null,
-        startTime: game.time.worldTime
+    duration: inCombat
+        ? { value: 1, units: "turns", expiry: "turnEnd" }
+        : { value: 6, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
     },
-    changes: [],
+    system: { changes: [] },
     flags: {
         dae: {
             stackable: "noneName",
-            specialDuration: ["turnEnd"],
             transfer: false
         },
         "bakana-enhanced-tables": { wildMagicSurge: "53-56" }
@@ -32,7 +34,11 @@ const effectData = {
 };
 
 if (existing) {
-    await existing.update({ description: effectData.description, duration: effectData.duration });
+    await existing.update({
+        description: effectData.description,
+        duration: effectData.duration,
+        start: effectData.start
+    });
 } else {
     await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);
 }

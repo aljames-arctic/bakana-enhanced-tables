@@ -1,7 +1,9 @@
 /**
- * Wild Magic Surge [01-04] — Recurring Surges
- * Applies a 1-minute (10-round) ActiveEffect with MidiQOL OverTime (turn=start)
- * invoking the bundled Surge Loop callback macro each turn (ignoring 01-04).
+ * Wild Magic Surge [01-04] — Recurring Surges (Foundry v14 ActiveEffect V2)
+ * Applies a 1-minute (10-round) ActiveEffect that invokes the bundled Surge Loop callback
+ * at the start of each of the caster's turns (ignoring 01-04).
+ * Uses DAE v14 native `macroRepeat: "startEveryTurn"` + `macro.execute` when DAE is active
+ * (no MidiQOL or Times-Up required), falling back to MidiQOL `OverTime` if only MidiQOL is active.
  */
 
 const COMPENDIUM_MACRO_UUID = "Compendium.bakana-enhanced-tables.action-macros.Macro.BETWmsCb01Loop00";
@@ -12,6 +14,26 @@ if (!targetActor) {
     return;
 }
 
+const useDaeRepeat = Boolean(game.modules.get("dae")?.active);
+const changes = useDaeRepeat
+    ? [
+        {
+            key: "macro.execute",
+            type: "custom",
+            value: COMPENDIUM_MACRO_UUID,
+            priority: 20
+        }
+    ]
+    : [
+        {
+            key: "flags.midi-qol.OverTime",
+            type: "override",
+            value: `turn=start,label=Wild Magic Surge Loop,macro=${COMPENDIUM_MACRO_UUID}`,
+            priority: 20
+        }
+    ];
+
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Surge Loop";
 const existing = targetActor.effects.find((e) => e.name === effectName);
 
@@ -20,28 +42,20 @@ const effectData = {
     img: "icons/magic/symbols/runes-star-magenta.webp",
     description: "<p>Roll on the <em>Wild Magic Surge</em> table at the start of each of your turns for 1 minute, ignoring results of 01-04.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: {
-        rounds: 10,
-        seconds: 60,
-        startRound: game.combat?.round ?? null,
-        startTurn: game.combat?.turn ?? null,
-        startTime: game.time.worldTime
+    duration: inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
     },
-    changes: [
-        {
-            key: "flags.midi-qol.OverTime",
-            mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
-            value: `turn=start,label=Wild Magic Surge Loop,macro=${COMPENDIUM_MACRO_UUID}`,
-            priority: 20
-        }
-    ],
+    system: { changes },
     flags: {
         world: {
             wildMagicSurgeLoop: true
         },
         dae: {
+            macroRepeat: useDaeRepeat ? "startEveryTurn" : "none",
             stackable: "noneName",
-            specialDuration: [],
             transfer: false
         },
         "bakana-enhanced-tables": { wildMagicSurge: "01-04" }
@@ -52,7 +66,9 @@ if (existing) {
     await existing.update({
         description: effectData.description,
         duration: effectData.duration,
-        changes: effectData.changes
+        start: effectData.start,
+        "system.changes": changes,
+        flags: effectData.flags
     });
 } else {
     await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);

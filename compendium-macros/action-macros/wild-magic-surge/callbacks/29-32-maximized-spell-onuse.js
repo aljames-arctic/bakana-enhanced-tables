@@ -6,19 +6,19 @@
 
 const EFFECT_FLAG_KEY = "wildMagicMaxDamage";
 
-const workflow = args?.[0]?.workflow ?? MidiQOL.Workflow.getWorkflow(args?.[0]?.itemUuid);
-const item = args?.[0]?.item ?? workflow?.item;
-const castingActor = actor ?? workflow?.actor;
+const activeWorkflow = args?.[0]?.workflow ?? MidiQOL?.Workflow?.getWorkflow?.(args?.[0]?.itemUuid) ?? null;
+const activeItem = args?.[0]?.item ?? activeWorkflow?.item ?? null;
+const castingActor = actor ?? activeWorkflow?.actor ?? null;
 
-if (!castingActor || !workflow || item?.type !== "spell") return;
-if (!workflow.damageRolls?.length) return;
+if (!castingActor || !activeWorkflow || activeItem?.type !== "spell") return;
+if (!activeWorkflow.damageRolls?.length) return;
 
 const effect = castingActor.effects.find(
     (e) => !e.disabled && e.getFlag("world", EFFECT_FLAG_KEY)
 );
 if (!effect) return;
 
-for (const roll of workflow.damageRolls) {
+for (const roll of activeWorkflow.damageRolls) {
     if (!roll) continue;
     if (roll._evaluated) {
         let newTotal = 0;
@@ -41,12 +41,12 @@ for (const roll of workflow.damageRolls) {
     }
 }
 
-const newTotal = workflow.damageRolls.reduce((sum, r) => sum + (r.total ?? 0), 0);
-workflow.damageTotal = newTotal;
+const newTotal = activeWorkflow.damageRolls.reduce((sum, r) => sum + (r.total ?? 0), 0);
+activeWorkflow.damageTotal = newTotal;
 
 await effect.delete();
 
 await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: castingActor }),
-    content: `<div style="font-size: 0.9em; opacity: 0.85;"><em>Wild Magic (Maximized Spell):</em> <b>${foundry.utils.escapeHTML(item.name)}</b> dealt maximum damage (<b>${newTotal}</b>).</div>`
+    content: `<div style="font-size: 0.9em; opacity: 0.85;"><em>Wild Magic (Maximized Spell):</em> <b>${foundry.utils.escapeHTML(activeItem.name)}</b> dealt maximum damage (<b>${newTotal}</b>).</div>`
 });

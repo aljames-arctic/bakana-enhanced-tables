@@ -1,5 +1,5 @@
 /**
- * Wild Magic Surge [93-96] — Piercing Fragility
+ * Wild Magic Surge [93-96] — Piercing Fragility (Foundry v14 ActiveEffect V2)
  * Grants Vulnerability to Piercing damage for 1 minute to the caster and all living creatures
  * within 30 feet, with optional JB2A visual polish.
  */
@@ -21,15 +21,23 @@ const affectedTokens = (canvas?.tokens?.placeables ?? []).filter((t) => {
     return distance <= 30;
 });
 
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Piercing Vulnerability";
 const description = "<p>Vulnerable to Piercing damage for 1 minute.</p>";
-const duration = {
-    rounds: 10,
-    seconds: 60,
-    startRound: game.combat?.round ?? null,
-    startTurn: game.combat?.turn ?? null,
-    startTime: game.time.worldTime
+const duration = inCombat ? { value: 10, units: "rounds" } : { value: 60, units: "seconds" };
+const start = {
+    round: game.combat?.round ?? null,
+    turn: game.combat?.turn ?? null,
+    time: game.time.worldTime
 };
+const changes = [
+    {
+        key: "system.traits.dv.value",
+        type: "add",
+        priority: 20,
+        value: "piercing"
+    }
+];
 
 const affectedNames = [];
 const seenActorIds = new Set();
@@ -46,18 +54,11 @@ for (const targetToken of affectedTokens) {
         description,
         origin: bet?.table?.uuid ?? casterActor?.uuid,
         duration,
-        changes: [
-            {
-                key: "system.traits.dv.value",
-                mode: CONST.ACTIVE_EFFECT_MODES.ADD,
-                priority: 20,
-                value: "piercing"
-            }
-        ],
+        start,
+        system: { changes },
         flags: {
             dae: {
                 stackable: "noneName",
-                specialDuration: [],
                 transfer: false
             },
             "bakana-enhanced-tables": { wildMagicSurge: "93-96" }
@@ -65,7 +66,7 @@ for (const targetToken of affectedTokens) {
     };
 
     if (existing) {
-        await existing.update({ description, duration, changes: effectData.changes });
+        await existing.update({ description, duration, start, "system.changes": changes });
     } else {
         await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);
     }

@@ -1,5 +1,5 @@
 /**
- * Wild Magic Surge [73-76] — Phase Shift (Instant Teleport)
+ * Wild Magic Surge [73-76] — Phase Shift / Instant Teleport (Foundry v14 ActiveEffect V2)
  * Applies a turn-end reminder ActiveEffect and notifies the table that the caster
  * may immediately teleport up to 60 feet to a visible unoccupied space.
  */
@@ -8,6 +8,7 @@ const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
 const targetToken = token ?? bet?.caster?.object ?? targetActor?.getActiveTokens?.(true, false)?.[0] ?? null;
 if (!targetActor) return;
 
+const inCombat = Boolean(game.combat?.started);
 const effectName = "Wild Magic: Phase Shift";
 const existing = targetActor.effects.find((e) => e.name === effectName);
 
@@ -16,17 +17,18 @@ const effectData = {
     img: "icons/magic/air/air-burst-spiral-large-pink.webp",
     description: "<p>Immediately teleport up to 60 feet to an unoccupied space you can see.</p>",
     origin: bet?.table?.uuid ?? targetActor.uuid,
-    duration: {
-        turns: 1,
-        startRound: game.combat?.round ?? null,
-        startTurn: game.combat?.turn ?? null,
-        startTime: game.time.worldTime
+    duration: inCombat
+        ? { value: 1, units: "turns", expiry: "turnEnd" }
+        : { value: 6, units: "seconds" },
+    start: {
+        round: game.combat?.round ?? null,
+        turn: game.combat?.turn ?? null,
+        time: game.time.worldTime
     },
-    changes: [],
+    system: { changes: [] },
     flags: {
         dae: {
             stackable: "noneName",
-            specialDuration: ["turnEnd"],
             transfer: false
         },
         "bakana-enhanced-tables": { wildMagicSurge: "73-76" }
@@ -34,7 +36,11 @@ const effectData = {
 };
 
 if (existing) {
-    await existing.update({ description: effectData.description, duration: effectData.duration });
+    await existing.update({
+        description: effectData.description,
+        duration: effectData.duration,
+        start: effectData.start
+    });
 } else {
     await targetActor.createEmbeddedDocuments("ActiveEffect", [effectData]);
 }
