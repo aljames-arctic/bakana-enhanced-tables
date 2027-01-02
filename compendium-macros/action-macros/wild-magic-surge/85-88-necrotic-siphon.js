@@ -2,7 +2,7 @@
  * Wild Magic Surge [85-88] — Necrotic Siphon
  * Deals 1d10 Necrotic damage to up to 3 visible targeted creatures within 30 feet
  * (via MidiQOL.applyTokenDamage when MidiQOL is active, or native Actor5e#applyDamage otherwise)
- * and heals the caster for the total damage dealt.
+ * and heals the caster for the actual post-resistance/immunity/vulnerability damage dealt.
  */
 
 const targetActor = actor ?? bet?.caster?.actor ?? bet?.caster ?? null;
@@ -28,8 +28,16 @@ let totalDealt = 0;
 if (targets.length > 0) {
     for (const targetToken of targets) {
         const dmgRoll = await new Roll("1d10").evaluate();
-        totalDealt += dmgRoll.total;
-        breakdown.push(`${foundry.utils.escapeHTML(targetToken.name)}: ${dmgRoll.total}`);
+        const calculated = targetToken.actor.calculateDamage?.([{ value: dmgRoll.total, type: "necrotic" }]);
+        const effectiveDamage = calculated ? Math.max(0, calculated.amount ?? 0) : dmgRoll.total;
+
+        totalDealt += effectiveDamage;
+        const targetLabel = foundry.utils.escapeHTML(targetToken.name);
+        breakdown.push(
+            effectiveDamage !== dmgRoll.total
+                ? `${targetLabel}: ${effectiveDamage} (rolled ${dmgRoll.total})`
+                : `${targetLabel}: ${effectiveDamage}`
+        );
 
         if (isMidiActive && MidiQOL?.applyTokenDamage) {
             await MidiQOL.applyTokenDamage(
@@ -46,13 +54,18 @@ if (targets.length > 0) {
 
     if (totalDealt > 0 && targetActor.system?.attributes?.hp) {
         const hp = targetActor.system.attributes.hp;
-        const nextHp = Math.min(hp.max ?? hp.value, (hp.value ?? 0) + totalDealt);
+        const maxHp = hp.effectiveMax ?? hp.max ?? hp.value;
+        const nextHp = Math.min(maxHp, (hp.value ?? 0) + totalDealt);
         await targetActor.update({ "system.attributes.hp.value": nextHp });
     }
 
+    const healText = totalDealt > 0
+        ? `${casterName} regains <strong>${totalDealt} HP</strong>.`
+        : `${casterName} regains <strong>0 HP</strong>.`;
+
     await ChatMessage.create({
         speaker: speaker ?? ChatMessage.getSpeaker({ actor: targetActor, token: casterToken?.document }),
-        content: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [85-88]:</strong> Drained <strong>${totalDealt} Necrotic</strong> damage across ${targets.length} target(s) (${breakdown.join(", ")}); ${casterName} regains <strong>${totalDealt} HP</strong>.</p></div>`
+        content: `<div class="dnd5e chat-card"><p><strong>Wild Magic Surge [85-88]:</strong> Drained <strong>${totalDealt} Necrotic</strong> damage across ${targets.length} target(s) (${breakdown.join(", ")}); ${healText}</p></div>`
     });
 } else {
     const sampleRoll = await new Roll("1d10").evaluate();
