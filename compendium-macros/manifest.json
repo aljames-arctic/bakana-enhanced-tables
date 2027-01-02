@@ -48,7 +48,7 @@
       "_id": "BETWms02Summon00",
       "name": "[05-08] Friendly Planar Visitor",
       "file": "wild-magic-surge/05-08-planar-visitor.js",
-      "img": "icons/creatures/magical/spirit-deer-herd-elm-blue.webp",
+      "img": "icons/creatures/abilities/wings-birdlike-blue.webp",
       "folder": "BETFldWildMagic0"
     },
     {
@@ -223,7 +223,7 @@
       "_id": "BETWmsCb02Desm00",
       "name": "Wild Magic: Planar Visitor Cleanup (DAE)",
       "file": "wild-magic-surge/callbacks/05-08-planar-visitor-cleanup-dae.js",
-      "img": "icons/creatures/magical/spirit-deer-herd-elm-blue.webp",
+      "img": "icons/creatures/abilities/wings-birdlike-blue.webp",
       "folder": "BETFldWmsCb00000"
     },
     {

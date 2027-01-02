@@ -2,7 +2,7 @@
   "_id": "BETActWmsMonodro",
   "name": "Modron Monodrone",
   "type": "npc",
-  "img": "icons/creatures/magical/construct-iron-golem-blue.webp",
+  "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
   "system": {
     "abilities": {
       "str": { "value": 10, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
@@ -52,7 +52,7 @@
     "height": 1,
     "disposition": 1,
     "texture": {
-      "src": "icons/creatures/magical/construct-iron-golem-blue.webp"
+      "src": "icons/creatures/magical/construct-stone-earth-gray.webp"
     },
     "sight": {
       "enabled": true,
@@ -65,7 +65,7 @@
       "_id": "BETItmMonAxiom00",
       "name": "Axiomatic Mind",
       "type": "feat",
-      "img": "icons/magic/symbols/cog-orange-red.webp",
+      "img": "icons/magic/symbols/runes-star-magenta.webp",
       "system": {
         "description": {
           "value": "<p>The monodrone cannot be compelled to act contrary to its nature or its instructions.</p>",
@@ -80,7 +80,7 @@
       "_id": "BETItmMonDisint0",
       "name": "Disintegration",
       "type": "feat",
-      "img": "icons/magic/air/wind-vortex-swirl-purple.webp",
+      "img": "icons/magic/air/wind-vortex-swirl-blue.webp",
       "system": {
         "description": {
           "value": "<p>When reduced to 0 Hit Points and killed, the modron crumbles into dust, leaving behind any worn or carried equipment.</p>",
@@ -95,7 +95,7 @@
       "_id": "BETItmMonGear000",
       "name": "Gear",
       "type": "weapon",
-      "img": "icons/commodities/tech/cog-steel-grey.webp",
+      "img": "icons/skills/melee/blade-tip-orange.webp",
       "system": {
         "description": {
           "value": "<p>Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Force damage.</p>",
@@ -150,7 +150,7 @@
       "_id": "BETItmMonFling00",
       "name": "Gear Flinger",
       "type": "weapon",
-      "img": "icons/commodities/tech/cog-brass.webp",
+      "img": "icons/magic/movement/trail-streak-impact-blue.webp",
       "system": {
         "description": {
           "value": "<p>Ranged Attack Roll: +4, range 120 ft. Hit: 6 (1d8 + 2) Force damage.</p>",

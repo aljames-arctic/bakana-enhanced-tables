@@ -2,7 +2,7 @@
   "_id": "BETActWmsDuodron",
   "name": "Modron Duodrone",
   "type": "npc",
-  "img": "icons/creatures/magical/construct-iron-golem-blue.webp",
+  "img": "icons/creatures/magical/construct-stone-earth-gray.webp",
   "system": {
     "abilities": {
       "str": { "value": 11, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
@@ -52,7 +52,7 @@
     "height": 1,
     "disposition": 1,
     "texture": {
-      "src": "icons/creatures/magical/construct-iron-golem-blue.webp"
+      "src": "icons/creatures/magical/construct-stone-earth-gray.webp"
     },
     "sight": {
       "enabled": true,
@@ -65,7 +65,7 @@
       "_id": "BETItmDuoAxiom00",
       "name": "Axiomatic Mind",
       "type": "feat",
-      "img": "icons/magic/symbols/cog-orange-red.webp",
+      "img": "icons/magic/symbols/runes-star-magenta.webp",
       "system": {
         "description": {
           "value": "<p>The duodrone cannot be compelled to act contrary to its nature or its instructions.</p>",
@@ -80,7 +80,7 @@
       "_id": "BETItmDuoDisint0",
       "name": "Disintegration",
       "type": "feat",
-      "img": "icons/magic/air/wind-vortex-swirl-purple.webp",
+      "img": "icons/magic/air/wind-vortex-swirl-blue.webp",
       "system": {
         "description": {
           "value": "<p>When reduced to 0 Hit Points and killed, the modron crumbles into dust, leaving behind any worn or carried equipment.</p>",
@@ -95,7 +95,7 @@
       "_id": "BETItmDuoMulti00",
       "name": "Multiattack",
       "type": "feat",
-      "img": "icons/skills/melee/blades-crossed-short-brown.webp",
+      "img": "icons/skills/melee/swords-parry-block-blue.webp",
       "system": {
         "description": {
           "value": "<p>The duodrone makes two Clockwork Blade attacks.</p>",

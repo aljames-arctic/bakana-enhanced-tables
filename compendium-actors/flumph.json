@@ -2,7 +2,7 @@
   "_id": "BETActWmsFlumph0",
   "name": "Flumph",
   "type": "npc",
-  "img": "icons/creatures/invertebrates/jellyfish-glowing-blue.webp",
+  "img": "icons/creatures/tentacles/tentacle-eyes-yellow-pink.webp",
   "system": {
     "abilities": {
       "str": { "value": 6, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
@@ -59,7 +59,7 @@
     "height": 1,
     "disposition": 1,
     "texture": {
-      "src": "icons/creatures/invertebrates/jellyfish-glowing-blue.webp"
+      "src": "icons/creatures/tentacles/tentacle-eyes-yellow-pink.webp"
     },
     "sight": {
       "enabled": true,
@@ -72,7 +72,7 @@
       "_id": "BETItmFlmTelep00",
       "name": "Advanced Telepathy",
       "type": "feat",
-      "img": "icons/magic/perception/third-eye-blue-red.webp",
+      "img": "icons/magic/control/sleep-bubble-purple.webp",
       "system": {
         "description": {
           "value": "<p>The flumph perceives the content of any telepathic communication within 60 feet.</p>",
@@ -87,7 +87,7 @@
       "_id": "BETItmFlmProne00",
       "name": "Prone Deficiency",
       "type": "feat",
-      "img": "icons/magic/control/debuff-chains-ropes-net-white.webp",
+      "img": "icons/magic/control/silhouette-fall-slip-prone.webp",
       "system": {
         "description": {
           "value": "<p>When knocked Prone, roll a die; on an odd number the flumph flips over and is Incapacitated. At the end of each of its turns, it makes a DC 10 Dexterity saving throw to right itself and end the condition.</p>",
@@ -102,7 +102,7 @@
       "_id": "BETItmFlmShroud0",
       "name": "Telepathic Shroud",
       "type": "feat",
-      "img": "icons/magic/defensive/barrier-shield-dome-deflect-blue.webp",
+      "img": "icons/magic/defensive/shield-barrier-deflect-teal.webp",
       "system": {
         "description": {
           "value": "<p>The flumph's thoughts cannot be read by any means, and magic cannot locate or observe it remotely.</p>",
@@ -117,7 +117,7 @@
       "_id": "BETItmFlmTent000",
       "name": "Tentacle",
       "type": "weapon",
-      "img": "icons/creatures/tentacles/tentacles-octopus-black-pink.webp",
+      "img": "icons/creatures/tentacles/tentacle-eyes-yellow-pink.webp",
       "system": {
         "description": {
           "value": "<p>Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Acid damage.</p>",
@@ -172,7 +172,7 @@
       "_id": "BETItmFlmStench0",
       "name": "Stench Spray",
       "type": "feat",
-      "img": "icons/magic/acid/projectile-smoke-glowing.webp",
+      "img": "icons/magic/acid/dissolve-drip-droplet-smoke.webp",
       "system": {
         "description": {
           "value": "<p>1/Day. DC 10 Dexterity saving throw against one creature the flumph can see within 15 feet. On a failure, the target is coated in foul liquid for 1d4 hours and is Poisoned for the duration; other creatures within 5 feet of the coated target are also Poisoned. Bathing during a Short or Long Rest removes the stench.</p>",

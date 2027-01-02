@@ -80,7 +80,7 @@ if (sourceActor) {
 await targetActor.createEmbeddedDocuments("ActiveEffect", [
     {
         name: `Wild Magic: Friendly ${creatureName}`,
-        img: "icons/creatures/magical/spirit-deer-herd-elm-blue.webp",
+        img: "icons/creatures/abilities/wings-birdlike-blue.webp",
         description: `<p>A friendly <strong>${creatureName}</strong> (GM-controlled) appears in a random unoccupied space within 60 feet and vanishes after 1 minute.</p>`,
         origin: bet?.table?.uuid ?? targetActor.uuid,
         duration: {

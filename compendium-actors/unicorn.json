@@ -2,7 +2,7 @@
   "_id": "BETActWmsUnicorn",
   "name": "Unicorn",
   "type": "npc",
-  "img": "icons/creatures/magical/spirit-deer-herd-elm-blue.webp",
+  "img": "icons/environment/creatures/horse-brown.webp",
   "system": {
     "abilities": {
       "str": { "value": 18, "proficient": 0, "max": null, "bonuses": { "check": "", "save": "" } },
@@ -55,7 +55,7 @@
     "height": 2,
     "disposition": 1,
     "texture": {
-      "src": "icons/creatures/magical/spirit-deer-herd-elm-blue.webp"
+      "src": "icons/environment/creatures/horse-brown.webp"
     },
     "sight": {
       "enabled": true,
@@ -68,7 +68,7 @@
       "_id": "BETItmUniLegRes0",
       "name": "Legendary Resistance (3/Day)",
       "type": "feat",
-      "img": "icons/magic/holy/barrier-shield-winged-cross.webp",
+      "img": "icons/creatures/abilities/wings-birdlike-blue.webp",
       "system": {
         "description": {
           "value": "<p>If the unicorn fails a saving throw, it can choose to succeed instead.</p>",
@@ -99,7 +99,7 @@
       "_id": "BETItmUniMagRes0",
       "name": "Magic Resistance",
       "type": "feat",
-      "img": "icons/magic/defensive/shield-barrier-glowing-triangle-blue.webp",
+      "img": "icons/magic/defensive/shield-barrier-glowing-blue.webp",
       "system": {
         "description": {
           "value": "<p>The unicorn has Advantage on saving throws against spells and other magical effects.</p>",
@@ -114,7 +114,7 @@
       "_id": "BETItmUniMulti00",
       "name": "Multiattack",
       "type": "feat",
-      "img": "icons/skills/melee/strike-blade-claw-white.webp",
+      "img": "icons/skills/melee/swords-parry-block-blue.webp",
       "system": {
         "description": {
           "value": "<p>The unicorn makes one Hooves attack and one Radiant Horn attack.</p>",
@@ -142,7 +142,7 @@
       "_id": "BETItmUniHooves0",
       "name": "Hooves",
       "type": "weapon",
-      "img": "icons/creatures/mammals/horse-hoof-brown.webp",
+      "img": "icons/environment/creatures/horse-brown.webp",
       "system": {
         "description": {
           "value": "<p>Melee Attack Roll: +7, reach 5 ft. Hit: 11 (2d6 + 4) Bludgeoning damage.</p>",
@@ -197,7 +197,7 @@
       "_id": "BETItmUniHorn000",
       "name": "Radiant Horn",
       "type": "weapon",
-      "img": "icons/magic/light/beam-rays-yellow-blue-small.webp",
+      "img": "icons/magic/light/explosion-star-large-orange.webp",
       "system": {
         "description": {
           "value": "<p>Melee Attack Roll: +7, reach 5 ft. Hit: 9 (1d10 + 4) Radiant damage.</p>",
@@ -252,7 +252,7 @@
       "_id": "BETItmUniSpells0",
       "name": "Spellcasting",
       "type": "feat",
-      "img": "icons/magic/holy/chalice-glowing-gold-water.webp",
+      "img": "icons/magic/symbols/runes-star-magenta.webp",
       "system": {
         "description": {
           "value": "<p>Charisma spellcasting (Save DC 14), requiring no spell components:</p><ul><li><strong>At Will:</strong> <em>Detect Evil and Good</em>, <em>Druidcraft</em></li><li><strong>1/Day Each:</strong> <em>Calm Emotions</em>, <em>Dispel Evil and Good</em>, <em>Entangle</em>, <em>Pass without Trace</em>, <em>Word of Recall</em></li></ul>",
@@ -267,7 +267,7 @@
       "_id": "BETItmUniBless00",
       "name": "Unicorn's Blessing",
       "type": "feat",
-      "img": "icons/magic/life/cross-beam-green.webp",
+      "img": "icons/magic/life/heart-glowing-red.webp",
       "system": {
         "description": {
           "value": "<p>Bonus Action (3/Day). Touches another creature with its horn, casting <em>Cure Wounds</em> (2d8 + 3 healing) or <em>Lesser Restoration</em> using Charisma.</p>",
@@ -334,7 +334,7 @@
       "_id": "BETItmUniChgHrn0",
       "name": "Charging Horn",
       "type": "feat",
-      "img": "icons/skills/movement/feet-winged-boots-glowing-yellow.webp",
+      "img": "icons/skills/movement/feet-winged-boots-brown.webp",
       "system": {
         "description": {
           "value": "<p>Legendary Action (Costs 1 Action). Moves up to half its Speed without provoking Opportunity Attacks and makes one Radiant Horn attack.</p>",
@@ -365,7 +365,7 @@
       "_id": "BETItmUniShield0",
       "name": "Shimmering Shield",
       "type": "feat",
-      "img": "icons/magic/defensive/shield-barrier-glowing-blue.webp",
+      "img": "icons/magic/defensive/shield-barrier-deflect-teal.webp",
       "system": {
         "description": {
           "value": "<p>Legendary Action (Costs 2 Actions). Grants itself or one visible creature within 60 feet 10 (3d6) Temporary Hit Points and +2 AC until the end of the unicorn's next turn.</p>",
